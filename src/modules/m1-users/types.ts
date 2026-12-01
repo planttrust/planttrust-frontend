@@ -15,6 +15,13 @@ export interface RegisterInput {
   role: Extract<Role, 'investor' | 'company'>;
 }
 
+/** The workspace picked on the login screen is sent as `role`; the backend checks the account matches it. */
+export interface LoginInput {
+  email: string;
+  password: string;
+  role: Role;
+}
+
 export type LoginResult = SessionUser;
 
 export interface ModuleHealth {
