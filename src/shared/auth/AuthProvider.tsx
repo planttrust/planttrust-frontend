@@ -11,6 +11,7 @@ interface AuthValue {
   status: AuthStatus;
   /** Asks the backend who is logged in. M1's login form calls this after a successful login. */
   refresh(): Promise<void>;
+  /** Throws if the backend couldn't log out; the user state then shows who is still logged in. */
   signOut(): Promise<void>;
 }
 
@@ -42,9 +43,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     applyUser(await fetchCurrentUser());
   }, [applyUser]);
 
+  /** Logs out. If the backend couldn't, keeps whoever /me says is still logged in and throws. */
   const signOut = useCallback(async () => {
-    await apiRequest('/api/users/logout', { method: 'POST' }).catch(() => undefined);
-    applyUser(null);
+    try {
+      await apiRequest('/api/users/logout', { method: 'POST' });
+      applyUser(null);
+    } catch (err) {
+      // The cookie may still be valid, so ask the backend instead of assuming we're logged out.
+      applyUser(await fetchCurrentUser());
+      throw err;
+    }
   }, [applyUser]);
 
   // Check once when the site loads. The state is set when the answer arrives, and ignored if
