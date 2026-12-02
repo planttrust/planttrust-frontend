@@ -13,7 +13,7 @@ const nunito = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Plantrust', template: '%s · Plantrust' },
+  title: { default: 'PlantTrust', template: '%s · PlantTrust' },
   description: 'Verified land investment: GPS-checked projects, escrow and on-chain proof.',
 };
 

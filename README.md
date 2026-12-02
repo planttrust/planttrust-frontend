@@ -1,11 +1,11 @@
 # planttrust-frontend
 
-The web app for **Plantrust**, a platform for blockchain-verified land investment. Investors explore and
+The web app for **PlantTrust**, a platform for blockchain-verified land investment. Investors explore and
 fund GPS-checked land projects, companies register land and submit progress reports, admins review
 documents, and regulators follow an on-chain audit trail.
 
 Built with **Next.js 16** (App Router, TypeScript) and **Tailwind CSS 4**, following the Figma file
-"Plantrust | Complete desktop & mobile prototype". The API is
+"PlantTrust | Complete desktop & mobile prototype". The API is
 [planttrust-backend](https://github.com/planttrust/planttrust-backend).
 
 ## Quick start
