@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ApiError, apiRequest } from '@/shared/api/client';
 import type { SessionUser } from './session';
+import { whoIsLoggedIn } from './whoIsLoggedIn';
 
 type AuthStatus = 'loading' | 'signed-in' | 'signed-out';
 
@@ -43,14 +44,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     applyUser(await fetchCurrentUser());
   }, [applyUser]);
 
-  /** Logs out. If the backend couldn't, keeps whoever /me says is still logged in and throws. */
+  /** Logs out. If the backend couldn't, keeps whoever is still logged in and throws. */
   const signOut = useCallback(async () => {
     try {
       await apiRequest('/api/users/logout', { method: 'POST' });
       applyUser(null);
     } catch (err) {
-      // The cookie may still be valid, so ask the backend instead of assuming we're logged out.
-      applyUser(await fetchCurrentUser());
+      // The cookie may still be valid. Only a 401 from /me means nobody is logged in; if /me
+      // also fails (network, 429, 5xx) we can't tell, so keep the current user.
+      const me = await whoIsLoggedIn();
+      if (me !== undefined) applyUser(me);
       throw err;
     }
   }, [applyUser]);
