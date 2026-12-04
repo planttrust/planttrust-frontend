@@ -16,8 +16,8 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-16">
       <Image
-        src="/brand/plantrust-wordmark-ink.svg"
-        alt="Plantrust"
+        src="/brand/planttrust-wordmark-ink.svg"
+        alt="PlantTrust"
         width={198}
         height={48}
         priority

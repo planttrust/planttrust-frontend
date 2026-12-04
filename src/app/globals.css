@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Colours: Figma variables, collection "Plantrust" */
+  /* Colours: Figma variables, collection "PlantTrust" */
   --color-brand: #176b43;
   --color-ink: #24382d;
   --color-muted: #617569;
@@ -13,7 +13,7 @@
   /* Font: Nunito, loaded in layout.tsx */
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 
-  /* Text styles: Figma "Plantrust" text styles (line height 145%) */
+  /* Text styles: Figma "PlantTrust" text styles (line height 145%) */
   --text-title: 30px;
   --text-title--line-height: 1.45;
   --text-title--font-weight: 700;
