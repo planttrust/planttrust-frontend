@@ -18,7 +18,7 @@ export default function HomePage() {
       <Image
         src="/brand/planttrust-wordmark-ink.svg"
         alt="PlantTrust"
-        width={211}
+        width={220}
         height={48}
         priority
       />
