@@ -1,6 +1,5 @@
-import { apiRequest, withMockFallback } from '@/shared/api/client';
-import { mockMyProjects } from './mocks';
-import type { ModuleHealth, ProjectSummary } from './types';
+import { apiRequest } from '@/shared/api/client';
+import type { ModuleHealth, ProjectDetail } from './types';
 
 const BASE = '/api/geofencing';
 
@@ -8,9 +7,7 @@ export function getHealth() {
   return apiRequest<ModuleHealth>(`${BASE}/health`);
 }
 
+/** The logged-in company's projects, newest first, with land boundary, documents and milestones. */
 export function listMyProjects() {
-  return withMockFallback(
-    () => apiRequest<ProjectSummary[]>(`${BASE}/projects/mine`),
-    mockMyProjects,
-  );
+  return apiRequest<ProjectDetail[]>(`${BASE}/projects/mine`);
 }

@@ -17,6 +17,10 @@ import { WorkspaceIcon } from './WorkspaceIcon';
 function errorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 400) return 'Please enter a valid email and password.';
+    if (err.status === 429 && err.retryAfterSeconds) {
+      const minutes = Math.ceil(err.retryAfterSeconds / 60);
+      return `${err.message} (try again in ${minutes} minute${minutes === 1 ? '' : 's'}).`;
+    }
     if ([0, 401, 403, 429].includes(err.status)) return err.message;
   }
   return 'Something went wrong. Please try again.';
