@@ -13,6 +13,8 @@ const nunito = localFont({
 });
 
 export const metadata: Metadata = {
+  // Full site address, so sharing previews (Open Graph images) get absolute URLs.
+  metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
   title: { default: 'PlantTrust', template: '%s · PlantTrust' },
   description: 'Verified land investment: GPS-checked projects, escrow and on-chain proof.',
 };

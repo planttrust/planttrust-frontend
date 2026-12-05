@@ -35,3 +35,20 @@
   /* Corner radius of buttons and fields */
   --radius-control: 10px;
 }
+
+/* Keyboard focus: a clear green ring on every link and button, everywhere in the app */
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Jump links scroll smoothly, except for people who've asked their device to reduce motion */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
