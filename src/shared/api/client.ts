@@ -15,10 +15,20 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly details?: unknown,
+    /** Seconds to wait before trying again, from the Retry-After header (429 responses). */
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/** Retry-After is either a number of seconds or a date. */
+export function parseRetryAfter(value: string | null): number | undefined {
+  if (!value) return undefined;
+  if (/^\d+$/.test(value.trim())) return Number(value);
+  const at = Date.parse(value);
+  return Number.isNaN(at) ? undefined : Math.max(0, Math.ceil((at - Date.now()) / 1000));
 }
 
 interface RequestOptions {
@@ -56,6 +66,7 @@ export async function apiRequest<T>(
       e?.code ?? 'HTTP_ERROR',
       e?.message ?? `Request failed (${res.status})`,
       e?.details,
+      parseRetryAfter(res.headers.get('Retry-After')),
     );
   }
   return data as T;
