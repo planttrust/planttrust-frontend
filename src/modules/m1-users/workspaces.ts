@@ -1,0 +1,47 @@
+import type { Role } from '@/shared/auth/session';
+
+export interface Workspace {
+  role: Role;
+  label: string;
+  /** One line under the workspace buttons on the login page (from the HTML prototype). */
+  help: string;
+  /** Where the user lands after logging in. */
+  home: string;
+  /** Line icon, 24x24 viewBox, drawn with a stroke (from the HTML prototype). */
+  icon: string;
+}
+
+export const WORKSPACES: Workspace[] = [
+  {
+    role: 'investor',
+    label: 'Investor',
+    help: 'Follow your investments and discover land projects.',
+    home: '/projects',
+    icon: 'M20 8H4V5l13-2v5M4 8v12h16V8M16 12h5v5h-5z',
+  },
+  {
+    role: 'company',
+    label: 'Company',
+    help: 'Manage your projects and submit milestone evidence.',
+    home: '/company/projects',
+    icon: 'M4 21V3h12v18M16 10h4v11M8 7h4M8 11h4M8 15h4M2 21h20',
+  },
+  {
+    role: 'admin',
+    label: 'Administrator',
+    help: 'Review company records and site evidence.',
+    home: '/', // no admin screen yet
+    icon: 'm5 12 4 4L19 6',
+  },
+  {
+    role: 'regulator',
+    label: 'Regulator',
+    help: 'Monitor risk checks and inspect the audit trail.',
+    home: '/regulator',
+    icon: 'm12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7zM8 12l3 3 5-6',
+  },
+];
+
+export function workspaceFor(role: Role): Workspace {
+  return WORKSPACES.find((w) => w.role === role) ?? WORKSPACES[0];
+}
