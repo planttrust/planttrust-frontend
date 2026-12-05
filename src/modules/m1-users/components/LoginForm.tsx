@@ -22,7 +22,7 @@ function errorMessage(err: unknown): string {
   return 'Something went wrong. Please try again.';
 }
 
-/** Login page, laid out like the HTML prototype: a story column and the sign-in card. */
+/** Login page: a welcome column and the sign-in card. */
 export function LoginForm() {
   const router = useRouter();
   const { refresh } = useAuth();
@@ -62,7 +62,7 @@ export function LoginForm() {
       </Link>
 
       <div className="grid items-center gap-6 py-6 md:grid-cols-[1.1fr_1fr] md:gap-[clamp(40px,7vw,96px)] md:py-10">
-        {/* Story column: hidden on small screens, as in the prototype */}
+        {/* Welcome column: hidden on small screens */}
         <div className="hidden md:block">
           <span className="text-caption font-bold tracking-[1.8px] text-brand">
             YOUR LAND INVESTMENT WORKSPACE
@@ -75,26 +75,17 @@ export function LoginForm() {
           <p className="max-w-[430px] text-lg leading-relaxed text-muted">
             Keep your projects, evidence and next steps together.
           </p>
-          <div className="mt-6 mb-2.5 overflow-hidden rounded-[20px] bg-[#153e2b]">
+          <div className="mt-6 overflow-hidden rounded-[20px]">
             <Image
               src="/images/land-aerial.jpg"
-              alt="Aerial reference landscape of green land"
+              alt="Aerial view of green farmland"
               width={1400}
               height={1050}
               sizes="(min-width: 768px) 50vw, 0px"
-              className="h-[245px] w-full object-cover"
+              className="h-[280px] w-full object-cover"
               priority
             />
-            <div className="grid gap-1.5 px-6 py-5 text-white">
-              <b className="text-xl">Progress you can follow.</b>
-              <span className="text-label font-normal text-[#dcefe3]">
-                Project records · Approved evidence · Clear updates
-              </span>
-            </div>
           </div>
-          <small className="text-caption text-muted">
-            Reference landscape, not a listed property.
-          </small>
         </div>
 
         {/* Sign-in card */}
@@ -198,9 +189,8 @@ export function LoginForm() {
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-4 text-caption text-muted md:justify-between">
+      <div className="flex justify-center text-caption text-muted md:justify-start">
         <span>© 2026 PlantTrust</span>
-        <span>Admin and regulator accounts are created by invitation.</span>
       </div>
     </main>
   );
