@@ -60,20 +60,3 @@ export async function apiRequest<T>(
   }
   return data as T;
 }
-
-/**
- * Uses mock data while a backend route doesn't exist yet (404), or everywhere when
- * NEXT_PUBLIC_USE_MOCKS=true. Real errors (401, 500, server down) are never hidden.
- */
-export async function withMockFallback<T>(call: () => Promise<T>, mock: T): Promise<T> {
-  if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return mock;
-  try {
-    return await call();
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      console.warn('Using mock data: backend route not found yet.');
-      return mock;
-    }
-    throw err;
-  }
-}

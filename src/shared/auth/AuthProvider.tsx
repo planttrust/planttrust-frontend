@@ -21,8 +21,8 @@ async function fetchCurrentUser(): Promise<SessionUser | null> {
   try {
     return await apiRequest<SessionUser>('/api/users/me');
   } catch (err) {
-    // 401 = not logged in; 404 = /me isn't built yet (M1, Sprint 1). Anything else is a real problem.
-    if (!(err instanceof ApiError && (err.status === 401 || err.status === 404))) {
+    // 401 = not logged in. Anything else (server down, 404, 500) is a real problem worth logging.
+    if (!(err instanceof ApiError && err.status === 401)) {
       console.error(err);
     }
     return null;
