@@ -18,8 +18,7 @@ npm install
 npm run dev                         # http://localhost:3000
 ```
 
-The home page links to each module's first screen. Each one shows "Backend connected" when the backend
-is reachable. Set `NEXT_PUBLIC_USE_MOCKS=true` in `.env.local` to work without the backend.
+Start the backend first (planttrust-backend, `npm run dev` on port 4000): every page uses its real data.
 
 ## npm scripts
 
@@ -54,10 +53,9 @@ src/
 ├── modules/mX-name/       one folder per module
 │   ├── api.ts             the module's backend calls (other modules may import)
 │   ├── types.ts           data shapes copied from the backend contract (other modules may import)
-│   ├── mocks.ts           mock data used until a backend route exists
 │   └── components/        the module's screens and pieces
 └── shared/
-    ├── api/client.ts      apiRequest, ApiError, withMockFallback
+    ├── api/client.ts      apiRequest, ApiError
     ├── auth/              AuthProvider + useAuth() (who is logged in)
     └── ui/                Button, Field (Figma components) and shared pieces
 ```
