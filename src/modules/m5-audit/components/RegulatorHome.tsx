@@ -1,5 +1,77 @@
-import { ModulePlaceholder } from '@/shared/ui/ModulePlaceholder';
+'use client';
+
+import Link from 'next/link';
+import { useAuth } from '@/shared/auth/AuthProvider';
+import { Button, buttonClasses } from '@/shared/ui/Button';
+import { useRegulatorDashboard } from '../useRegulatorDashboard';
+import { AuditSummary } from './AuditSummary';
+import { AuditTrail } from './AuditTrail';
+import { CompanyRiskRanking } from './CompanyRiskRanking';
+import { EscrowTransitionAudit } from './EscrowTransitionAudit';
+import { RegulatorLayout } from './RegulatorLayout';
 
 export function RegulatorHome() {
-  return <ModulePlaceholder title="Trust & audit overview" />;
+  const { user } = useAuth();
+
+  return <RegulatorDashboard key={user?.id} />;
+}
+
+function RegulatorDashboard() {
+  const { state, retryAt, load } = useRegulatorDashboard();
+  const failure = state.status === 'error' ? state.failure : null;
+
+  if (failure?.kind === 'session' || failure?.kind === 'access') {
+    const sessionExpired = failure.kind === 'session';
+    return (
+      <main className="mx-auto w-full max-w-3xl px-6 py-16">
+        <h1 className="text-title">{sessionExpired ? 'Session expired' : 'Access denied'}</h1>
+        <p className="mt-2 text-muted" role="alert">
+          {failure.message}
+        </p>
+        {sessionExpired && (
+          <Link href="/login" className={buttonClasses('primary') + ' mt-4'}>
+            Go to sign in
+          </Link>
+        )}
+      </main>
+    );
+  }
+
+  const summary = state.status === 'success' ? state.summary : null;
+  const loading = state.status === 'loading';
+
+  return (
+    <RegulatorLayout
+      overviewAction={
+        <Button
+          variant="secondary"
+          disabled={loading || retryAt !== undefined}
+          onClick={() => void load()}
+          aria-describedby={failure ? 'm5-dashboard-error' : undefined}
+        >
+          {failure ? 'Retry' : loading ? 'Loading dashboard…' : 'Refresh dashboard'}
+        </Button>
+      }
+    >
+      <p role="status" className="sr-only">
+        {loading ? 'Loading audit dashboard.' : summary ? 'Audit dashboard updated.' : ''}
+      </p>
+      {failure && (
+        <p
+          id="m5-dashboard-error"
+          role="alert"
+          className="rounded-control border border-border bg-surface px-4 py-3"
+        >
+          {failure.message}
+          {retryAt !== undefined && (
+            <> Retry is available at {new Date(retryAt).toLocaleString()}.</>
+          )}
+        </p>
+      )}
+      <AuditSummary summary={summary} loading={loading} />
+      <CompanyRiskRanking companies={summary?.companies ?? null} loading={loading} />
+      <AuditTrail events={null} />
+      <EscrowTransitionAudit transitions={null} />
+    </RegulatorLayout>
+  );
 }
