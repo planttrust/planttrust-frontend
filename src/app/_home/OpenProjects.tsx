@@ -1,43 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { listListings } from '@/modules/m2-marketplace/api';
-import type { Listing } from '@/modules/m2-marketplace/types';
-
-type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; projects: Listing[] };
+import { useOpenProjects } from './useOpenProjects';
 
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 /** Up to three open projects from the marketplace, loaded from the backend. */
 export function OpenProjects() {
-  const [state, setState] = useState<State>({ kind: 'loading' });
-
-  useEffect(() => {
-    let active = true;
-    listListings()
-      .then((all) => {
-        const open = all.filter((p) => p.status === 'open').slice(0, 3);
-        if (active) setState({ kind: 'ready', projects: open });
-      })
-      .catch(() => {
-        if (active) setState({ kind: 'error' });
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const state = useOpenProjects();
 
   if (state.kind === 'loading') {
     return (
-      <ul className="mt-8 grid gap-4 md:grid-cols-3" aria-busy="true">
+      <ul className="mt-8 grid gap-5 md:grid-cols-3" aria-busy="true">
         <span className="sr-only" role="status">
           Loading projects…
         </span>
         {[0, 1, 2].map((i) => (
           <li
             key={i}
-            className="h-[210px] animate-pulse rounded-[20px] border border-border bg-surface motion-reduce:animate-none"
+            className="h-[210px] animate-pulse rounded-[24px] bg-surface motion-reduce:animate-none"
           />
         ))}
       </ul>
@@ -55,16 +36,16 @@ export function OpenProjects() {
   }
 
   return (
-    <ul className="mt-8 grid gap-4 md:grid-cols-3">
-      {state.projects.map((p) => (
+    <ul className="mt-8 grid gap-5 md:grid-cols-3">
+      {state.projects.slice(0, 3).map((p) => (
         <li
           key={p.projectId}
-          className="flex flex-col rounded-[20px] border border-border bg-surface p-6 transition-shadow hover:shadow-[0_12px_32px_#153e2b14]"
+          className="flex flex-col rounded-[24px] bg-surface p-6 transition-shadow hover:shadow-[0_12px_32px_#153e2b14]"
         >
-          <span className="text-caption font-bold tracking-[1px] text-brand">
+          <span className="self-start rounded-md bg-brand/15 px-3 py-1 text-caption font-bold tracking-[1px] text-brand">
             {p.crop.toUpperCase()} · {p.district.toUpperCase()}
           </span>
-          <h3 className="mt-2 text-heading">{p.title}</h3>
+          <h3 className="mt-3 text-heading">{p.title}</h3>
           <p className="text-muted">{p.location}</p>
           <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-border pt-4">
             <div>
