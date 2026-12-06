@@ -7,6 +7,7 @@ const nunito = localFont({
   src: [
     { path: './fonts/nunito-400.ttf', weight: '400', style: 'normal' },
     { path: './fonts/nunito-700.ttf', weight: '700', style: 'normal' },
+    { path: './fonts/nunito-800.ttf', weight: '800', style: 'normal' },
   ],
   variable: '--font-nunito',
   display: 'swap',
