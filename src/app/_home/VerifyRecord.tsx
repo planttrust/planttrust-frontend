@@ -16,14 +16,16 @@ type Result =
 
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
+// The first record in the audit trail, seeded in every PlantTrust environment.
+const EXAMPLE_ID = '5e3e93f82723ce798af13bd437ddaddd2558888dcaf80d4d8336cddeb096fd68';
+
 /** Public check: is this record stored, and has it been anchored on the blockchain? */
 export function VerifyRecord() {
   const [hash, setHash] = useState('');
   const [result, setResult] = useState<Result>({ kind: 'idle' });
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = hash.trim().toLowerCase();
+  async function check(raw: string) {
+    const value = raw.trim().toLowerCase();
     if (!/^[0-9a-f]{64}$/.test(value)) {
       setResult({ kind: 'invalid' });
       return;
@@ -36,6 +38,16 @@ export function VerifyRecord() {
       else if (err instanceof ApiError && err.status === 400) setResult({ kind: 'invalid' });
       else setResult({ kind: 'error' });
     }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void check(hash);
+  }
+
+  function tryExample() {
+    setHash(EXAMPLE_ID);
+    void check(EXAMPLE_ID);
   }
 
   return (
@@ -57,6 +69,17 @@ export function VerifyRecord() {
           {result.kind === 'checking' ? 'Checking…' : 'Check record'}
         </Button>
       </div>
+      <p className="text-caption text-muted">
+        Don&apos;t have one?{' '}
+        <button
+          type="button"
+          onClick={tryExample}
+          disabled={result.kind === 'checking'}
+          className="font-bold text-brand underline-offset-4 hover:underline"
+        >
+          Try an example
+        </button>
+      </p>
       <div aria-live="polite" className="min-h-12 text-label">
         {result.kind === 'invalid' && (
           <p className="text-red-700">A record ID is 64 characters long, using 0–9 and a–f.</p>

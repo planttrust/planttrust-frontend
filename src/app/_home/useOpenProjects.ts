@@ -7,7 +7,7 @@ import type { Listing } from '@/modules/m2-marketplace/types';
 export type OpenProjectsState =
   { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; projects: Listing[] };
 
-// Shared while a request is in flight, so two components on the page make one call.
+// Shared while a request is in flight, so several components on the page make one call.
 // Cleared once it settles, so the next visit gets fresh data.
 let inFlight: Promise<Listing[]> | null = null;
 
@@ -36,4 +36,9 @@ export function useOpenProjects(): OpenProjectsState {
   }, []);
 
   return state;
+}
+
+/** "Location, District", without repeating the district when the location already names it. */
+export function placeName(p: Pick<Listing, 'location' | 'district'>) {
+  return p.location.includes(p.district) ? p.location : `${p.location}, ${p.district}`;
 }
