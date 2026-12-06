@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { workspaceFor } from '@/modules/m1-users/workspaces';
 import { useAuth } from '@/shared/auth/AuthProvider';
-import { buttonClasses } from '@/shared/ui/Button';
 
 const LINKS = [
   { id: 'projects', label: 'Explore projects' },
@@ -13,9 +12,14 @@ const LINKS = [
   { id: 'platform', label: 'The platform' },
 ] as const;
 
-// Green outline + tint on the button for the section that's on screen.
-const activeClasses =
-  'aria-[current=location]:border-brand aria-[current=location]:bg-tint aria-[current=location]:text-brand';
+// Round pill shapes used across the bar (44px tall, so they're easy to tap).
+// No display class here, so `hidden` and the screen-size classes can decide it at each use.
+const pill =
+  'min-h-11 items-center rounded-full px-4 text-label transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
+// Quiet pill: grey text, light green when hovered or when it's the section on screen.
+const navPill = `${pill} text-muted hover:bg-tint hover:text-ink aria-[current=location]:bg-tint aria-[current=location]:text-brand`;
+// Solid green pill for the one main action.
+const solidPill = `${pill} bg-brand px-5 font-bold text-surface hover:bg-brand/90`;
 
 export function HomeHeader() {
   const { user, status } = useAuth();
@@ -23,7 +27,7 @@ export function HomeHeader() {
   const [active, setActive] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Smaller bar with a shadow once the page has scrolled.
+  // Shadow under the bar once the page has scrolled.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -68,74 +72,58 @@ export function HomeHeader() {
   }, [menuOpen]);
 
   const signedIn = status === 'signed-in' && user;
-  const workspaceLink = signedIn ? (
-    <Link href={workspaceFor(user.role).home} className={buttonClasses('primary')}>
-      Go to your workspace
-    </Link>
-  ) : null;
 
   return (
-    <>
-      <p className="hidden bg-tint px-5 py-1.5 text-center text-caption font-bold tracking-[1.5px] text-brand sm:block">
-        LAND INVESTMENT, WITH A RECORD YOU CAN FOLLOW.
-      </p>
-      <header
-        className={`sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur transition-shadow ${
-          scrolled ? 'shadow-[0_6px_24px_#153e2b14]' : ''
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div
+        className={`mx-auto max-w-[1100px] rounded-[28px] border border-border bg-surface/90 backdrop-blur transition-shadow ${
+          scrolled ? 'shadow-[0_10px_30px_#153e2b1f]' : ''
         }`}
       >
-        <div
-          className={`mx-auto flex w-full max-w-[1320px] items-center gap-6 px-5 transition-[padding] md:px-12 ${
-            scrolled ? 'py-2.5' : 'py-4'
-          }`}
-        >
+        <div className="flex items-center gap-3 py-2 pr-2 pl-5">
           <Link href="/" aria-label="PlantTrust home" className="shrink-0">
             <Image
               src="/brand/planttrust-wordmark-ink.svg"
               alt="PlantTrust"
               width={220}
               height={48}
-              className={`h-auto transition-[width] ${
-                scrolled ? 'w-[120px] sm:w-[150px]' : 'w-[130px] sm:w-[170px]'
-              }`}
+              className="h-auto w-[130px]"
               priority
             />
           </Link>
 
-          <nav aria-label="Main" className="mx-auto hidden gap-3 md:flex">
+          <nav aria-label="Main" className="mx-auto hidden gap-1 md:flex">
             {LINKS.map(({ id, label }) => (
               <a
                 key={id}
                 href={`#${id}`}
                 aria-current={active === id ? 'location' : undefined}
-                className={`${buttonClasses('navigation')} ${activeClasses}`}
+                className={`inline-flex ${navPill}`}
               >
                 {label}
               </a>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
-            {/* Wide screens: full account buttons */}
-            <div className="hidden items-center gap-2 md:flex">
-              {signedIn
-                ? workspaceLink
-                : status === 'signed-out' && (
-                    <>
-                      <Link href="/register" className={buttonClasses('secondary')}>
-                        Create an account
-                      </Link>
-                      <Link href="/login" className={buttonClasses('primary')}>
-                        Sign in
-                      </Link>
-                    </>
-                  )}
-            </div>
-            {/* Phones: Sign in stays visible, everything else is in the menu */}
-            {status === 'signed-out' && (
-              <Link href="/login" className={`${buttonClasses('primary')} md:hidden`}>
-                Sign in
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            {signedIn ? (
+              <Link
+                href={workspaceFor(user.role).home}
+                className={`hidden md:inline-flex ${solidPill}`}
+              >
+                Go to your workspace
               </Link>
+            ) : (
+              status === 'signed-out' && (
+                <>
+                  <Link href="/register" className={`hidden lg:inline-flex ${navPill}`}>
+                    Create an account
+                  </Link>
+                  <Link href="/login" className={`inline-flex ${solidPill}`}>
+                    Sign in
+                  </Link>
+                </>
+              )
             )}
             <button
               type="button"
@@ -143,7 +131,7 @@ export function HomeHeader() {
               aria-controls="home-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               onClick={() => setMenuOpen((open) => !open)}
-              className={`${buttonClasses('secondary')} w-12 px-0 md:hidden`}
+              className={`inline-flex md:hidden ${pill} w-11 justify-center px-0 text-ink hover:bg-tint`}
             >
               <svg
                 aria-hidden="true"
@@ -165,34 +153,39 @@ export function HomeHeader() {
         </div>
 
         {menuOpen && (
-          <div
-            id="home-menu"
-            className="border-t border-border bg-surface px-5 pt-3 pb-5 md:hidden"
-          >
+          <div id="home-menu" className="border-t border-border px-3 pt-2 pb-3 md:hidden">
             <nav aria-label="Main" className="flex flex-col">
               {LINKS.map(({ id, label }) => (
                 <a
                   key={id}
                   href={`#${id}`}
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-control px-3 py-3 text-label hover:bg-tint"
+                  className={`flex ${navPill} rounded-[14px]`}
                 >
                   {label}
                 </a>
               ))}
             </nav>
-            <div className="mt-3 border-t border-border pt-4">
+            <div className="mt-2 border-t border-border pt-3">
               {signedIn ? (
-                workspaceLink
+                <Link
+                  href={workspaceFor(user.role).home}
+                  className={`flex ${solidPill} w-full justify-center`}
+                >
+                  Go to your workspace
+                </Link>
               ) : (
-                <Link href="/register" className={`${buttonClasses('secondary')} w-full`}>
+                <Link
+                  href="/register"
+                  className={`flex ${pill} w-full justify-center border border-border text-ink hover:bg-tint`}
+                >
                   Create an account
                 </Link>
               )}
             </div>
           </div>
         )}
-      </header>
-    </>
+      </div>
+    </header>
   );
 }
