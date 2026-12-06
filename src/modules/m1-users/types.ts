@@ -1,21 +1,27 @@
 /** Copied from planttrust-backend contracts/m1-users.md. Keep the two in sync. */
 import type { Role, SessionUser } from '@/shared/auth/session';
 
-export interface UserSummary {
-  id: string;
-  role: Role;
-  name: string;
-  verified: boolean;
-}
+/** What /register, /login and /me return: { id, role, name }. */
+export type LoginResult = SessionUser;
 
-export interface RegisterInput {
-  name: string;
+/** The workspace picked on the login screen is sent as `role`. */
+export interface LoginInput {
   email: string;
   password: string;
-  role: Extract<Role, 'investor' | 'company'>;
+  role: Role;
 }
 
-export type LoginResult = SessionUser;
+/** Required when signing up as a company. */
+export interface CompanyDetails {
+  companyName: string;
+  registrationNumber: string;
+  contactEmail: string;
+}
+
+/** Sign-up: investors send the basics, companies also send their company details. */
+export type RegisterInput =
+  | { role: 'investor'; name: string; email: string; password: string }
+  | { role: 'company'; name: string; email: string; password: string; company: CompanyDetails };
 
 export interface ModuleHealth {
   module: string;

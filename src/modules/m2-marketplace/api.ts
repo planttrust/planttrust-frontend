@@ -1,5 +1,4 @@
-import { ApiError, apiRequest, withMockFallback } from '@/shared/api/client';
-import { mockListings } from './mocks';
+import { apiRequest } from '@/shared/api/client';
 import type { Listing, ModuleHealth } from './types';
 
 const BASE = '/api/marketplace';
@@ -8,20 +7,12 @@ export function getHealth() {
   return apiRequest<ModuleHealth>(`${BASE}/health`);
 }
 
+/** Open and funded projects for Explore projects. Public: no login needed. */
 export function listListings() {
-  return withMockFallback(() => apiRequest<Listing[]>(`${BASE}/listings`), mockListings);
+  return apiRequest<Listing[]>(`${BASE}/listings`);
 }
 
-/**
- * One public project. Throws ApiError with status 404 when the project doesn't exist or isn't
- * public (draft or completed). No 404 fallback to mocks here: for this route a 404 means
- * "not found", not "route not built yet".
- */
-export async function getListing(projectId: string): Promise<Listing> {
-  if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') {
-    const mock = mockListings.find((item) => item.projectId === projectId);
-    if (!mock) throw new ApiError(404, 'NOT_FOUND', 'Marketplace listing not found');
-    return mock;
-  }
+/** One public project. Throws an ApiError with status 404 if it doesn't exist or isn't public. */
+export function getListing(projectId: string) {
   return apiRequest<Listing>(`${BASE}/listings/${encodeURIComponent(projectId)}`);
 }

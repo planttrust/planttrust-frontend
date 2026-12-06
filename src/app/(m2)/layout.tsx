@@ -13,7 +13,7 @@ export default function M2Layout({ children }: Readonly<{ children: ReactNode }>
             className="flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <Image
-              src="/brand/plantrust-logo.svg"
+              src="/brand/planttrust-logo.svg"
               alt="Plantrust"
               width={198}
               height={48}
