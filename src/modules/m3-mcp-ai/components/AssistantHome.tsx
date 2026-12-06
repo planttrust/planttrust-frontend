@@ -163,7 +163,9 @@ export function AssistantHome() {
     setMessages((m) => [...m, { id: nextId.current++, role: 'user', text }]);
 
     try {
-      const res = await sendChatMessage(text, conversationId);
+      const res = await sendChatMessage(
+        conversationId ? { message: text, conversationId } : { message: text },
+      );
       setConversationId(res.conversationId);
       setMessages((m) => [...m, { id: nextId.current++, role: 'assistant', text: res.reply }]);
     } catch (err) {
