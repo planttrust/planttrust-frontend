@@ -1,7 +1,17 @@
-[data-m5-current-nav][aria-current='page'] {
-  border-color: var(--color-border);
-  background: var(--color-border);
-  color: var(--color-muted);
+.m5-section-link[aria-current='location'] {
+  background: var(--color-tint);
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+.m5-section-link[aria-current='location']::before {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 9999px;
+  background: currentColor;
+  content: '';
 }
 
 .m5-anchor-progress {
