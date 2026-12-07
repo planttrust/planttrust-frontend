@@ -34,27 +34,47 @@ export function WorkspaceHeader() {
 
   return (
     <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 md:px-12">
-        <Link href={workspace.home} aria-label="PlantTrust workspace home" className="shrink-0">
-          <Image
-            src="/brand/planttrust-wordmark-ink.svg"
-            alt="PlantTrust"
-            width={150}
-            height={36}
-          />
-        </Link>
-        <span className="hidden items-center gap-1.5 rounded-full bg-tint px-3 py-1 text-caption font-bold tracking-[1px] text-brand sm:inline-flex">
-          <WorkspaceIcon path={workspace.icon} className="size-4" />
-          {workspace.label.toUpperCase()} WORKSPACE
-        </span>
-        <div className="ml-auto flex items-center gap-3">
-          <span className="hidden text-label sm:inline">{user.name}</span>
-          <Button variant="secondary" onClick={onLogout} disabled={busy} className="min-h-10 py-2">
+      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 md:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3 lg:gap-4">
+          <Link
+            href={workspace.home}
+            aria-label="PlantTrust workspace home"
+            className="block w-[132px] min-w-0 max-w-full sm:w-[150px] sm:shrink-0"
+          >
+            <Image
+              src="/brand/planttrust-wordmark-ink.svg"
+              alt="PlantTrust"
+              width={150}
+              height={36}
+              className="block h-auto w-full"
+            />
+          </Link>
+          <span className="hidden min-w-0 items-center gap-1.5 rounded-full bg-tint px-3 py-1 text-caption font-bold tracking-[1px] text-brand sm:inline-flex">
+            <WorkspaceIcon path={workspace.icon} className="size-4 shrink-0" />
+            <span className="truncate">{workspace.label.toUpperCase()} WORKSPACE</span>
+          </span>
+        </div>
+        <div className="flex min-w-0 items-center justify-end gap-3 sm:max-w-[min(40vw,24rem)]">
+          <span
+            className="sr-only text-label sm:not-sr-only sm:min-w-0 sm:truncate"
+            title={user.name}
+          >
+            {user.name}
+          </span>
+          <Button
+            variant="secondary"
+            onClick={onLogout}
+            disabled={busy}
+            className="shrink-0 whitespace-nowrap"
+          >
             {busy ? 'Logging out…' : 'Log out'}
           </Button>
         </div>
         {error && (
-          <p role="alert" className="w-full text-right text-label text-red-700">
+          <p
+            role="alert"
+            className="col-span-full min-w-0 text-right text-label wrap-anywhere text-red-700"
+          >
             {error}
           </p>
         )}
