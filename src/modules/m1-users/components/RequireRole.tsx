@@ -7,7 +7,7 @@ import { useAuth } from '@/shared/auth/AuthProvider';
 import type { Role } from '@/shared/auth/session';
 import { buttonClasses } from '@/shared/ui/Button';
 import { workspaceFor } from '../workspaces';
-import { WorkspaceHeader } from './WorkspaceHeader';
+import { WorkspaceShell } from './WorkspaceShell';
 
 interface Props {
   /** Who may see the page. Leave out to allow any logged-in user. */
@@ -41,8 +41,7 @@ export function RequireRole({ roles, children }: Props) {
     const allowed = roles.map((r) => workspaceFor(r).label.toLowerCase()).join(' or ');
     const own = workspaceFor(user.role);
     return (
-      <>
-        <WorkspaceHeader />
+      <WorkspaceShell>
         <main className="mx-auto flex w-full max-w-3xl flex-col items-start gap-4 px-6 py-16">
           <h1 className="text-title">This page is for {allowed} accounts</h1>
           <p className="text-muted">
@@ -52,14 +51,9 @@ export function RequireRole({ roles, children }: Props) {
             Go to your workspace
           </Link>
         </main>
-      </>
+      </WorkspaceShell>
     );
   }
 
-  return (
-    <>
-      <WorkspaceHeader />
-      {children}
-    </>
-  );
+  return <WorkspaceShell>{children}</WorkspaceShell>;
 }
