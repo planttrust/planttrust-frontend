@@ -9,7 +9,6 @@
   --color-background: #f5f7f5;
   --color-border: #dce5df;
   --color-tint: #eaf2ed;
-  --color-forest: #153e2b; /* deep green for dark sections (same as the shadows) */
 
   /* Font: Nunito, loaded in layout.tsx */
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;

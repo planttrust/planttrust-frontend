@@ -132,29 +132,24 @@ export function HowItWorks() {
               onKeyDown={onKeyDown}
               className={`flex flex-col items-start rounded-[16px] border p-5 text-left transition-colors ${
                 isSelected
-                  ? 'border-brand bg-brand text-surface shadow-[0_12px_28px_#0b1f1660]'
-                  : 'border-surface/15 bg-surface/5 text-surface hover:border-surface/40'
+                  ? 'border-brand bg-brand text-surface shadow-[0_12px_28px_#176b4333]'
+                  : 'border-border bg-surface hover:border-brand/40'
               }`}
             >
               <span className="flex w-full items-center justify-between">
                 <span
                   className={`rounded-md px-2 py-0.5 text-caption font-bold ${
-                    isSelected ? 'bg-surface/20 text-surface' : 'bg-surface/15 text-surface'
+                    isSelected ? 'bg-surface/20 text-surface' : 'bg-tint text-brand'
                   }`}
                 >
                   0{i + 1}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={isSelected ? 'text-surface' : 'text-surface/60'}
-                >
+                <span aria-hidden="true" className={isSelected ? 'text-surface' : 'text-muted'}>
                   {isSelected ? '✓' : '+'}
                 </span>
               </span>
               <span className="mt-4 text-label">{s.title}</span>
-              <span
-                className={`text-caption ${isSelected ? 'text-surface/80' : 'text-surface/60'}`}
-              >
+              <span className={`text-caption ${isSelected ? 'text-surface/80' : 'text-muted'}`}>
                 {s.label}
               </span>
             </button>
@@ -166,7 +161,7 @@ export function HowItWorks() {
         id="step-panel"
         role="tabpanel"
         aria-labelledby={`step-tab-${selected}`}
-        className="mt-4 grid gap-8 rounded-[20px] border border-border bg-surface p-6 text-ink md:grid-cols-[1.2fr_1fr] md:p-8"
+        className="mt-4 grid gap-8 rounded-[20px] border border-border bg-surface p-6 md:grid-cols-[1.2fr_1fr] md:p-8"
       >
         <div>
           <div className="flex items-start justify-between gap-4">
