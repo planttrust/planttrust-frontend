@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { Listing } from '@/modules/m2-marketplace/types';
 import { buttonClasses } from '@/shared/ui/Button';
+import { cropColour } from './cropColours';
 import { placeName, useOpenProjects } from './useOpenProjects';
 
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
@@ -75,7 +76,7 @@ function ProjectCard({ project: p }: { project: Listing }) {
 
   return (
     <li className="flex flex-col overflow-hidden rounded-[20px] border border-border bg-surface transition-shadow hover:shadow-[0_12px_32px_#153e2b14]">
-      <div className="relative h-[160px] bg-tint">
+      <div className={`relative h-[160px] ${p.photo ? '' : cropColour(p.crop)}`}>
         {p.photo ? (
           <Image
             src={p.photo}
@@ -86,11 +87,11 @@ function ProjectCard({ project: p }: { project: Listing }) {
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-brand">
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-surface">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="size-8"
+              className="size-10"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.6"

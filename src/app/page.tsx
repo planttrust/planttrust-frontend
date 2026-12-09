@@ -95,11 +95,14 @@ const FEATURES = [
   ],
 ] as const;
 
-const eyebrow = 'text-caption font-bold tracking-[1.8px] text-brand';
+// The small label above a title. The colour is kept apart so dark sections can use the mint one.
+const eyebrowBase = 'text-caption font-bold tracking-[1.8px]';
+const eyebrow = `${eyebrowBase} text-brand`;
+const eyebrowOnDark = `${eyebrowBase} text-[#9fd8b5]`;
 const sectionTitle =
   'text-[clamp(30px,3.6vw,44px)] leading-[1.12] font-extrabold tracking-[-0.5px]';
 const wrap = 'mx-auto w-full max-w-[1320px] px-5 md:px-12';
-const footerLink = 'hover:text-brand';
+const footerLink = 'hover:text-surface';
 
 function AudienceCard(props: {
   label: string;
@@ -124,14 +127,18 @@ function AudienceCard(props: {
   );
 }
 
-function SectionHead(props: { label: string; title: string; note?: ReactNode }) {
+function SectionHead(props: { label: string; title: string; note?: ReactNode; dark?: boolean }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p className={eyebrow}>{props.label}</p>
+        <p className={props.dark ? eyebrowOnDark : eyebrow}>{props.label}</p>
         <h2 className={`mt-3 ${sectionTitle}`}>{props.title}</h2>
       </div>
-      {props.note && <div className="max-w-[300px] text-muted">{props.note}</div>}
+      {props.note && (
+        <div className={`max-w-[300px] ${props.dark ? 'text-surface/75' : 'text-muted'}`}>
+          {props.note}
+        </div>
+      )}
     </div>
   );
 }
@@ -147,38 +154,52 @@ export default function HomePage() {
       </a>
       <HomeHeader />
       <main id="main" tabIndex={-1} className="flex flex-col">
-        {/* Hero */}
-        <section
-          className={`${wrap} grid items-center gap-12 py-12 md:grid-cols-[1fr_1fr] md:py-20`}
-        >
-          <div>
-            <p className={`flex items-center gap-2 ${eyebrow}`}>
-              <span aria-hidden="true" className="size-1.5 bg-brand" />
-              LAND, PEOPLE &amp; LONG-TERM PROGRESS
-            </p>
-            <h1 className="mt-5 text-[clamp(42px,5.6vw,72px)] leading-[1.04] font-extrabold tracking-[-2px]">
-              Invest in land.
-              <br />
-              Stay close to
-              <br />
-              <span className="text-brand">its progress.</span>
-            </h1>
-            <p className="mt-6 max-w-[500px] text-lg leading-relaxed text-muted">
-              Explore land projects, inspect the evidence, and follow your investment from first
-              commitment to verified progress.
-            </p>
-            <HeroActions />
-            <p className="mt-5 flex items-center gap-2 text-caption text-muted">
-              <Icon d={ICONS.shield} className="size-4 text-brand" />
-              Company records. Site evidence. A traceable history.
-            </p>
-            <HeroStats />
+        {/* Hero: on a land photo, slid up under the floating header */}
+        <section className="relative -mt-20 overflow-hidden bg-forest pt-20 text-surface">
+          <Image
+            src="/images/hill-estate.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-forest/85 md:bg-transparent md:bg-linear-to-r md:from-forest md:via-forest/85 md:to-forest/35"
+          />
+          <div
+            className={`${wrap} relative grid items-center gap-12 py-12 md:grid-cols-[1fr_1fr] md:py-20`}
+          >
+            <div>
+              <p className={`flex items-center gap-2 ${eyebrowBase} text-tint`}>
+                <span aria-hidden="true" className="size-1.5 bg-tint" />
+                LAND, PEOPLE &amp; LONG-TERM PROGRESS
+              </p>
+              <h1 className="mt-5 text-[clamp(42px,5.6vw,72px)] leading-[1.04] font-extrabold tracking-[-2px]">
+                Invest in land.
+                <br />
+                Stay close to
+                <br />
+                <span className="text-[#9fd8b5]">its progress.</span>
+              </h1>
+              <p className="mt-6 max-w-[500px] text-lg leading-relaxed text-surface/80">
+                Explore land projects, inspect the evidence, and follow your investment from first
+                commitment to verified progress.
+              </p>
+              <HeroActions />
+              <p className="mt-5 flex items-center gap-2 text-caption text-surface/70">
+                <Icon d={ICONS.shield} className="size-4 text-tint" />
+                Company records. Site evidence. A traceable history.
+              </p>
+              <HeroStats />
+            </div>
+            <FeaturedProject />
           </div>
-          <FeaturedProject />
         </section>
 
         {/* For investors / for companies */}
-        <section className={`${wrap} grid gap-5 md:grid-cols-2`}>
+        <section className={`${wrap} grid gap-5 pt-16 md:grid-cols-2`}>
           <AudienceCard
             label="FOR INVESTORS"
             title="Know the land behind your investment."
@@ -220,9 +241,10 @@ export default function HomePage() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-24 bg-tint">
+        <section id="how-it-works" className="scroll-mt-24 bg-forest text-surface">
           <Reveal className={`${wrap} py-20`}>
             <SectionHead
+              dark
               label="HOW PLANTTRUST WORKS"
               title="Know your next step."
               note="Choose a step to explore the information you can review along the way."
@@ -264,6 +286,23 @@ export default function HomePage() {
               ))}
             </ul>
           </Reveal>
+        </section>
+
+        {/* Photo strip */}
+        <section
+          aria-label="Land in progress"
+          className="relative h-[clamp(240px,32vw,420px)] overflow-hidden"
+        >
+          <Image src="/images/land-aerial.jpg" alt="" fill sizes="100vw" className="object-cover" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-forest/90 via-forest/30 to-transparent"
+          />
+          <p
+            className={`${wrap} relative flex h-full items-end pb-10 text-[clamp(24px,3vw,36px)] leading-tight font-extrabold text-surface`}
+          >
+            Every project has a record you can follow.
+          </p>
         </section>
 
         {/* Verify a record */}
@@ -311,22 +350,22 @@ export default function HomePage() {
 
         {/* Call to action */}
         <section className={`${wrap} pb-20`}>
-          <Reveal className="flex flex-col items-start gap-5 rounded-[24px] border border-brand/10 bg-tint p-8 md:flex-row md:items-center md:justify-between md:p-12">
+          <Reveal className="flex flex-col items-start gap-5 rounded-[24px] bg-brand p-8 text-surface md:flex-row md:items-center md:justify-between md:p-12">
             <div>
-              <p className={eyebrow}>YOUR NEXT STEP</p>
+              <p className={eyebrowOnDark}>YOUR NEXT STEP</p>
               <h2 className={`mt-2 ${sectionTitle}`}>Start with the evidence.</h2>
-              <p className="mt-1 text-muted">
+              <p className="mt-1 text-surface/80">
                 Open a project. Ask questions. Get the full picture.
               </p>
             </div>
-            <Link href="/projects" className={buttonClasses('primary')}>
+            <Link href="/projects" className={buttonClasses('secondary')}>
               Explore projects
             </Link>
           </Reveal>
         </section>
       </main>
 
-      <footer className="border-t border-border bg-tint">
+      <footer className="bg-forest text-surface/75">
         <div
           className={`${wrap} grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.4fr]`}
         >
@@ -336,16 +375,16 @@ export default function HomePage() {
               alt="PlantTrust"
               width={220}
               height={48}
-              className="h-auto w-[160px]"
+              className="h-auto w-[160px] brightness-0 invert"
             />
-            <p className="mt-3 text-muted">
+            <p className="mt-3">
               Land investment.
               <br />A clearer point of view.
             </p>
           </div>
           <nav aria-label="Discover">
-            <p className="text-label">Discover</p>
-            <ul className="mt-3 flex flex-col gap-2 text-muted">
+            <p className="text-label text-surface">Discover</p>
+            <ul className="mt-3 flex flex-col gap-2">
               <li>
                 <Link href="/projects" className={footerLink}>
                   Projects
@@ -364,8 +403,8 @@ export default function HomePage() {
             </ul>
           </nav>
           <nav aria-label="Account">
-            <p className="text-label">Account</p>
-            <ul className="mt-3 flex flex-col gap-2 text-muted">
+            <p className="text-label text-surface">Account</p>
+            <ul className="mt-3 flex flex-col gap-2">
               <li>
                 <Link href="/login" className={footerLink}>
                   Sign in
@@ -384,15 +423,15 @@ export default function HomePage() {
             </ul>
           </nav>
           <div>
-            <p className="text-label">Before you invest</p>
-            <p className="mt-3 text-muted">
+            <p className="text-label text-surface">Before you invest</p>
+            <p className="mt-3">
               Land investment involves risk, including the loss of the money you invest. Returns are
               not guaranteed. Read each project&apos;s documents before you invest.
             </p>
           </div>
         </div>
         <div
-          className={`${wrap} flex flex-col gap-2 border-t border-border py-6 text-caption text-muted sm:flex-row sm:justify-between`}
+          className={`${wrap} flex flex-col gap-2 border-t border-surface/15 py-6 text-caption sm:flex-row sm:justify-between`}
         >
           <span>© 2026 PlantTrust</span>
           <span>

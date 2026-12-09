@@ -15,7 +15,7 @@ export function HeroStats() {
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className="h-12 w-24 animate-pulse rounded-md bg-tint motion-reduce:animate-none"
+            className="h-12 w-24 animate-pulse rounded-md bg-surface/10 motion-reduce:animate-none"
           />
         ))}
       </div>
@@ -34,11 +34,11 @@ export function HeroStats() {
   ] as const;
 
   return (
-    <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-border pt-6">
+    <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-surface/20 pt-6">
       {stats.map(([value, label]) => (
         <div key={label}>
-          <dd className="text-[28px] leading-none font-extrabold text-ink">{value}</dd>
-          <dt className="mt-1 text-caption text-muted">{label}</dt>
+          <dd className="text-[28px] leading-none font-extrabold text-surface">{value}</dd>
+          <dt className="mt-1 text-caption text-surface/70">{label}</dt>
         </div>
       ))}
     </dl>
