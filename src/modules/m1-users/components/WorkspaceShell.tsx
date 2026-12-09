@@ -125,7 +125,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="mt-auto border-t border-border px-2 pt-4">
-          <p className="text-label">{user.name}</p>
+          <p className="text-label break-words">{user.name}</p>
           <p className="text-caption text-muted">{workspace.label}</p>
           <button
             type="button"
