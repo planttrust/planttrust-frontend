@@ -74,13 +74,13 @@ export function HomeHeader() {
   const signedIn = status === 'signed-in' && user;
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
-      <div
-        className={`mx-auto max-w-[1100px] rounded-[28px] border border-border bg-surface/90 backdrop-blur transition-shadow ${
-          scrolled ? 'shadow-[0_10px_30px_#153e2b1f]' : ''
-        }`}
-      >
-        <div className="flex items-center gap-3 py-2 pr-2 pl-5">
+    <header
+      className={`sticky top-0 z-40 border-b border-border bg-surface transition-shadow ${
+        scrolled ? 'shadow-[0_6px_20px_#153e2b14]' : ''
+      }`}
+    >
+      <div>
+        <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-3 px-5 md:px-12">
           <Link href="/" aria-label="PlantTrust home" className="shrink-0">
             <Image
               src="/brand/planttrust-wordmark-ink.svg"
