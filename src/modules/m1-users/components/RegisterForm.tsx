@@ -57,9 +57,9 @@ function check(v: Values, role: SignUpRole): Errors {
 /** The backend's message for the password field, e.g. "This password is too common…". */
 function passwordProblem(err: unknown): string | undefined {
   if (!(err instanceof ApiError) || err.status !== 400) return undefined;
-  const fields = (err.details as { fieldErrors?: { password?: string[] } } | undefined)
-    ?.fieldErrors;
-  return fields?.password?.[0];
+  const password = (err.details as { fieldErrors?: { password?: unknown } } | undefined)
+    ?.fieldErrors?.password;
+  return Array.isArray(password) && typeof password[0] === 'string' ? password[0] : undefined;
 }
 
 /** The backend's own message when it helps (email taken, too many tries); a plain one otherwise. */
