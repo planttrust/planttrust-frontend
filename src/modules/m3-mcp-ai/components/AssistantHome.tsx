@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ApiError } from '@/shared/api/client';
-import { useAuth } from '@/shared/auth/AuthProvider';
-import { Button, buttonClasses } from '@/shared/ui/Button';
+import { Button } from '@/shared/ui/Button';
 import { sendChatMessage } from '../api';
 
 // Design: the PlantTrust UI prototype, Workspace › Assistant (#assistant).
@@ -133,8 +132,8 @@ function PageHeading() {
   );
 }
 
+// The page wraps this in RequireRole (M1), so it only shows once the user is logged in.
 export function AssistantHome() {
-  const { status } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversationId, setConversationId] = useState<string | undefined>();
   const [input, setInput] = useState('');
@@ -152,14 +151,18 @@ export function AssistantHome() {
     box?.scrollTo?.({ top: box.scrollHeight, behavior: 'smooth' });
   }, [messages, sending]);
 
-  async function ask(question: string) {
+  /**
+   * Sends a question. fromBox is true when it was typed in the message box; a suggestion
+   * click leaves whatever the user is typing in the box alone.
+   */
+  async function ask(question: string, fromBox: boolean) {
     const text = question.trim();
     if (!text || busy.current) return;
     busy.current = true;
 
     setError(null);
     setSending(true);
-    setInput('');
+    if (fromBox) setInput('');
     setMessages((m) => [...m, { id: nextId.current++, role: 'user', text }]);
 
     try {
@@ -169,9 +172,10 @@ export function AssistantHome() {
       setConversationId(res.conversationId);
       setMessages((m) => [...m, { id: nextId.current++, role: 'assistant', text: res.reply }]);
     } catch (err) {
-      // Take the question back out of the chat and into the box, so it can be sent again.
+      // Take the question back out of the chat. A typed question goes back into the box, so it
+      // can be sent again; a suggestion can just be clicked again (the draft stays as it is).
       setMessages((m) => m.slice(0, -1));
-      setInput(text);
+      if (fromBox) setInput(text);
       setError(toChatError(err));
       // Without this, every retry would ask for the same missing conversation again.
       if (isLostConversation(err)) setConversationId(undefined);
@@ -184,14 +188,14 @@ export function AssistantHome() {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    void ask(input);
+    void ask(input, true);
   }
 
   // Enter sends; Shift + Enter adds a new line (as in the prototype).
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      void ask(input);
+      void ask(input, true);
     }
   }
 
@@ -204,31 +208,6 @@ export function AssistantHome() {
   }
 
   const started = messages.length > 0 || sending;
-  // The backend's /chat needs a login (contracts/m3-mcp-ai.md).
-  const signedOut = status === 'signed-out';
-
-  // While the login check runs, or when logged out, show only the heading and a short card,
-  // so the chat never flashes up and then disappears.
-  if ((status === 'loading' || signedOut) && !started) {
-    return (
-      <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-5 py-10 md:px-12">
-        <PageHeading />
-        {status === 'loading' ? (
-          <p role="status" className="text-muted">
-            Loading the assistant…
-          </p>
-        ) : (
-          <section className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-surface p-6 sm:p-8">
-            <h2 className="text-heading">Log in to use the assistant</h2>
-            <p className="text-muted">Your conversations are saved to your account.</p>
-            <Link href="/login" className={buttonClasses('primary')}>
-              Log in
-            </Link>
-          </section>
-        )}
-      </main>
-    );
-  }
 
   return (
     <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-5 py-10 md:px-12">
@@ -258,7 +237,7 @@ export function AssistantHome() {
               <p className="text-muted">Start with a question about the open projects.</p>
               <div className="mt-4 grid w-full gap-3 sm:grid-cols-2">
                 {SUGGESTIONS.map((s) => (
-                  <Button key={s.text} variant="secondary" onClick={() => void ask(s.text)}>
+                  <Button key={s.text} variant="secondary" onClick={() => void ask(s.text, false)}>
                     <Icon path={s.icon} className="size-5 text-brand" />
                     {s.text}
                   </Button>
@@ -297,7 +276,7 @@ export function AssistantHome() {
         {started && !sending && (
           <div className="flex flex-wrap gap-2 border-t border-border px-6 py-4 sm:px-8">
             {SUGGESTIONS.map((s) => (
-              <Button key={s.text} variant="secondary" onClick={() => void ask(s.text)}>
+              <Button key={s.text} variant="secondary" onClick={() => void ask(s.text, false)}>
                 {s.text}
               </Button>
             ))}
