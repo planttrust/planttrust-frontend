@@ -51,10 +51,10 @@ function BackLink() {
 
 function PageShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-5 py-8 md:px-10">
+    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-5 py-8 md:px-10">
       <BackLink />
       {children}
-    </div>
+    </main>
   );
 }
 

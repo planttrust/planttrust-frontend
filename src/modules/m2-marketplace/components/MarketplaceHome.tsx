@@ -102,7 +102,7 @@ export function MarketplaceHome() {
   }, [listings, search, selectedCrop, selectedDistrict, sort]);
 
   return (
-    <div className="min-h-screen px-5 py-8 md:px-10">
+    <main className="min-h-screen px-5 py-8 md:px-10">
       <section className="relative overflow-hidden rounded-3xl bg-[#123D2B] text-white">
         <Image
           src="/images/hero/tea-plantation.jpg"
@@ -332,6 +332,6 @@ export function MarketplaceHome() {
           </div>
         )}
       </section>
-    </div>
+    </main>
   );
 }
