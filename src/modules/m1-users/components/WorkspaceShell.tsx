@@ -83,7 +83,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
       <aside
         id="workspace-sidebar"
-        className={`${menuOpen ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] flex-col gap-6 border-r border-border bg-surface px-4 py-6 lg:sticky lg:top-0 lg:z-auto lg:flex lg:h-screen lg:w-auto lg:max-w-none`}
+        className={`${menuOpen ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] flex-col gap-6 overflow-y-auto border-r border-border bg-surface px-4 py-6 lg:sticky lg:top-0 lg:z-auto lg:flex lg:h-screen lg:w-auto lg:max-w-none`}
       >
         <div className="flex items-center justify-between px-2">
           {logo}
