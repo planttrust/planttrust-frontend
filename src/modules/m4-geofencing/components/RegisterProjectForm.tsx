@@ -351,7 +351,7 @@ export function RegisterProjectForm() {
               : submitting
                 ? 'Registering…'
                 : draft.status === 'open'
-                  ? 'Register and publish'
+                  ? 'Register and open for investment'
                   : 'Save as draft'}
           </Button>
         </div>
@@ -550,6 +550,7 @@ function DocumentsStep({
   newKey,
 }: StepProps & { apply: (fn: (d: Draft) => Draft) => void; newKey: () => number }) {
   const [hashing, setHashing] = useState<number | null>(null);
+  const [hashErrors, setHashErrors] = useState<Record<number, string>>({});
 
   // Works on the latest draft, because the file fingerprint arrives after an await.
   const change = (
@@ -566,6 +567,11 @@ function DocumentsStep({
   async function onFile(key: number, file: File | undefined) {
     if (!file) return;
     setHashing(key);
+    setHashErrors((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
     try {
       const fileHash = await sha256Hex(file);
       change(key, (d) => ({
@@ -573,6 +579,13 @@ function DocumentsStep({
         fileHash,
         fileName: file.name,
         name: d.name.trim() ? d.name : file.name.replace(/\.[^.]+$/, ''),
+      }));
+    } catch {
+      // Clear any earlier fingerprint, so the old file's hash is never sent for this one.
+      change(key, { fileHash: '', fileName: '' });
+      setHashErrors((prev) => ({
+        ...prev,
+        [key]: "This file's fingerprint couldn't be worked out. Please choose the file again.",
       }));
     } finally {
       setHashing(null);
@@ -628,7 +641,7 @@ function DocumentsStep({
                   ? `${doc.fileName} · SHA-256 ${doc.fileHash.slice(0, 16)}…`
                   : undefined
             }
-            error={errors[`doc-${doc.key}-file`]}
+            error={hashErrors[doc.key] ?? errors[`doc-${doc.key}-file`]}
             onChange={(e) => void onFile(doc.key, e.target.files?.[0])}
           />
           <Field
@@ -847,15 +860,18 @@ function ReviewStep({
       </ReviewSection>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-label">When you register</legend>
+        <legend className="mb-1 text-label">When you register</legend>
+        <p className="mb-2 text-caption text-muted">
+          Either way, the registration goes on the public record.
+        </p>
         {(
           [
+            ['open', 'Open for investment', 'Investors can see the project in Explore projects.'],
             [
-              'open',
-              'Publish now',
-              'Investors can see the project in Explore projects, and it goes on the public record.',
+              'draft',
+              'Save as draft',
+              "The project isn't shown in Explore projects. Opening a draft for investment isn't available yet.",
             ],
-            ['draft', 'Save as draft', 'Only you can see it. You can publish it later.'],
           ] as const
         ).map(([value, title, help]) => (
           <label
@@ -939,7 +955,7 @@ function Registered({ project }: { project: ProjectDetail }) {
       <p className="text-muted">
         {project.anchorId
           ? 'Its registration is on the public record, so investors and regulators can check it.'
-          : "It's saved. Adding it to the public record didn't finish yet; it will be retried."}
+          : "It's saved, but it isn't on the public record yet."}
       </p>
       <div className="flex flex-wrap gap-3">
         <Link href="/company/projects" className={buttonClasses('primary')}>

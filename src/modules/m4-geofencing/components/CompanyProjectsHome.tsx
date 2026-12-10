@@ -125,7 +125,7 @@ export function CompanyProjectsHome() {
           <h2 className="text-heading">No projects yet</h2>
           <p className="text-muted">
             Register your first project: describe it, draw your land on the map and set the funding
-            goal. It goes on the public record when you publish it.
+            goal. Every registration goes on the public record.
           </p>
           <Link href="/company/projects/new" className={buttonClasses('primary')}>
             Register a project
