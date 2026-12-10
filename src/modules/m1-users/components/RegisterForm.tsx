@@ -54,6 +54,14 @@ function check(v: Values, role: SignUpRole): Errors {
   return e;
 }
 
+/** The backend's message for the password field, e.g. "This password is too common…". */
+function passwordProblem(err: unknown): string | undefined {
+  if (!(err instanceof ApiError) || err.status !== 400) return undefined;
+  const fields = (err.details as { fieldErrors?: { password?: string[] } } | undefined)
+    ?.fieldErrors;
+  return fields?.password?.[0];
+}
+
 /** The backend's own message when it helps (email taken, too many tries); a plain one otherwise. */
 function errorMessage(err: unknown): string {
   if (err instanceof ApiError) {
@@ -119,7 +127,13 @@ export function RegisterForm() {
       await refresh();
       router.push(workspaceFor(role).home);
     } catch (err) {
-      setError(errorMessage(err));
+      const password = passwordProblem(err);
+      if (password) {
+        setErrors({ password });
+        setError('Please check the highlighted fields.');
+      } else {
+        setError(errorMessage(err));
+      }
       setBusy(false);
     }
   }
