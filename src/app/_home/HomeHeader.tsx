@@ -59,7 +59,7 @@ export function HomeHeader() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
     };
-    const wide = window.matchMedia('(min-width: 768px)');
+    const wide = window.matchMedia('(min-width: 1024px)');
     const onWide = () => {
       if (wide.matches) setMenuOpen(false);
     };
@@ -92,7 +92,7 @@ export function HomeHeader() {
             />
           </Link>
 
-          <nav aria-label="Main" className="mx-auto hidden gap-1 md:flex">
+          <nav aria-label="Main" className="mx-auto hidden gap-1 lg:flex">
             {LINKS.map(({ id, label }) => (
               <a
                 key={id}
@@ -105,7 +105,7 @@ export function HomeHeader() {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
             {signedIn ? (
               <Link
                 href={workspaceFor(user.role).home}
@@ -131,7 +131,7 @@ export function HomeHeader() {
               aria-controls="home-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               onClick={() => setMenuOpen((open) => !open)}
-              className={`inline-flex md:hidden ${pill} w-11 justify-center px-0 text-ink hover:bg-tint`}
+              className={`inline-flex lg:hidden ${pill} w-11 justify-center px-0 text-ink hover:bg-tint`}
             >
               <svg
                 aria-hidden="true"
@@ -153,7 +153,7 @@ export function HomeHeader() {
         </div>
 
         {menuOpen && (
-          <div id="home-menu" className="border-t border-border px-3 pt-2 pb-3 md:hidden">
+          <div id="home-menu" className="border-t border-border px-3 pt-2 pb-3 lg:hidden">
             <nav aria-label="Main" className="flex flex-col">
               {LINKS.map(({ id, label }) => (
                 <a
