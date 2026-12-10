@@ -7,13 +7,16 @@ const nunito = localFont({
   src: [
     { path: './fonts/nunito-400.ttf', weight: '400', style: 'normal' },
     { path: './fonts/nunito-700.ttf', weight: '700', style: 'normal' },
+    { path: './fonts/nunito-800.ttf', weight: '800', style: 'normal' },
   ],
   variable: '--font-nunito',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Plantrust', template: '%s · Plantrust' },
+  // Full site address, so sharing previews (Open Graph images) get absolute URLs.
+  metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
+  title: { default: 'PlantTrust', template: '%s · PlantTrust' },
   description: 'Verified land investment: GPS-checked projects, escrow and on-chain proof.',
 };
 

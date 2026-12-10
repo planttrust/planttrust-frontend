@@ -1,11 +1,4 @@
 /** Copied from planttrust-backend contracts/m5-audit.md. Keep the two in sync. */
-export interface AnchorReceipt {
-  anchorId: string;
-  hash: string;
-  status: 'pending' | 'anchored';
-  txHash: string | null;
-}
-
 export interface TrustIndex {
   companyId: string;
   score: number;
@@ -13,10 +6,20 @@ export interface TrustIndex {
   updatedAt: string;
 }
 
+/** GET /api/audit/dashboard (regulator). */
 export interface DashboardSummary {
   anchoredEvents: number;
   pendingAnchors: number;
-  companies: TrustIndex[];
+  companies: TrustIndex[]; // empty until Sprint 3
+}
+
+/** GET /api/audit/verify/:hash (public). */
+export interface AuditVerification {
+  hash: string;
+  status: 'pending' | 'anchored';
+  txHash: string | null;
+  ledgerIndex: string | null;
+  anchoredAt: string | null;
 }
 
 export interface ModuleHealth {
