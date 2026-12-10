@@ -23,9 +23,9 @@ export function AuditSummary({ summary, loading }: AuditSummaryProps) {
       className="scroll-mt-4 rounded-control focus-visible:outline-2 focus-visible:outline-brand"
     >
       <h2 id="audit-summary-title" className="mb-3 text-heading">
-        Audit overview
+        Audit activity
       </h2>
-      <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
         <MetricCard label="Total audit events" icon="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5">
           {total === null ? (
             <UnavailableMetric
@@ -74,15 +74,6 @@ export function AuditSummary({ summary, loading }: AuditSummaryProps) {
               message={loading ? 'Loading anchoring counts…' : 'Anchoring counts are unavailable.'}
             />
           )}
-        </MetricCard>
-        <MetricCard label="Open risk flags" icon="M5 21V4m0 1c4-3 8 3 14 0v10c-6 3-10-3-14 0">
-          <UnavailableMetric message="Risk flag counts are not included in this dashboard." />
-        </MetricCard>
-        <MetricCard
-          label="Companies monitored"
-          icon="M4 21h16M6 21V6l8-3v18m0-12h4v12M9 9h2m-2 4h2m-2 4h2"
-        >
-          <UnavailableMetric message="Company totals are not included in this dashboard." />
         </MetricCard>
       </ul>
     </section>
