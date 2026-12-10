@@ -52,3 +52,72 @@ export interface ModuleHealth {
   module: string;
   status: string;
 }
+
+export type ProjectDocumentType = ProjectDocument['documentType'];
+
+/** What the client sends for each document. */
+export interface ProjectDocumentInput {
+  documentType: ProjectDocumentType;
+  name: string;
+  url: string;
+  fileHash: string; // SHA-256 of the file, 64 lowercase hex characters
+}
+
+/** Body of POST /api/geofencing/projects, in the order of the six Register project steps. */
+export interface RegisterProjectInput {
+  // 1. Project & photo
+  title: string;
+  description: string;
+  cropType: string;
+  photoUrl?: string;
+  // 2. Land & location
+  location: string;
+  district: string;
+  boundary: LatLng[]; // closed ring: the last point equals the first
+  // 3. Documents
+  documents: ProjectDocumentInput[];
+  // 4. Funding & terms
+  fundingGoal: number; // LKR, at most 2 decimal places
+  expectedReturnPct: number;
+  durationMonths: number;
+  // 5. Milestones & risks
+  milestones: Milestone[];
+  risks: string;
+  // 6. Review
+  status?: 'draft' | 'open';
+}
+
+/** What POST /api/geofencing/check returns. */
+export interface LocationCheck {
+  projectId: string;
+  inside: boolean;
+}
+
+/** Sri Lanka's 25 districts, as the backend accepts them. */
+export const SRI_LANKA_DISTRICTS = [
+  'Ampara',
+  'Anuradhapura',
+  'Badulla',
+  'Batticaloa',
+  'Colombo',
+  'Galle',
+  'Gampaha',
+  'Hambantota',
+  'Jaffna',
+  'Kalutara',
+  'Kandy',
+  'Kegalle',
+  'Kilinochchi',
+  'Kurunegala',
+  'Mannar',
+  'Matale',
+  'Matara',
+  'Monaragala',
+  'Mullaitivu',
+  'Nuwara Eliya',
+  'Polonnaruwa',
+  'Puttalam',
+  'Ratnapura',
+  'Trincomalee',
+  'Vavuniya',
+] as const;
