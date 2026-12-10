@@ -96,13 +96,13 @@ function Overview({ listing }: { listing: Listing }) {
 
   return (
     <article className="flex flex-col gap-6">
-      <div className="relative flex h-64 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#DCEBDD] to-[#9DBD9A] md:h-80">
+      <div className="relative flex h-64 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-tint to-brand/40 md:h-80">
         {listing.photo ? (
           // Photos come from the backend at any address, so a plain <img> (no next/image domains).
           // eslint-disable-next-line @next/next/no-img-element
           <img src={listing.photo} alt={listing.title} className="h-full w-full object-cover" />
         ) : (
-          <Leaf size={64} className="text-[#315F3D]/60" aria-hidden="true" />
+          <Leaf size={64} className="text-brand/60" aria-hidden="true" />
         )}
 
         <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-caption font-bold text-brand">
@@ -142,7 +142,7 @@ function Overview({ listing }: { listing: Listing }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress)}
-              className="h-2.5 overflow-hidden rounded-full bg-[#E8EEE9]"
+              className="h-2.5 overflow-hidden rounded-full bg-tint"
             >
               <div className="h-full rounded-full bg-brand" style={{ width: `${progress}%` }} />
             </div>

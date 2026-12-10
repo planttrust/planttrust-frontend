@@ -103,7 +103,7 @@ export function MarketplaceHome() {
 
   return (
     <main className="min-h-screen px-5 py-8 md:px-10">
-      <section className="relative overflow-hidden rounded-3xl bg-[#123D2B] text-white">
+      <section className="relative overflow-hidden rounded-3xl bg-ink text-white">
         <Image
           src="/images/hero/tea-plantation.jpg"
           alt="Tea plantation hills in Sri Lanka"
@@ -115,7 +115,7 @@ export function MarketplaceHome() {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#123D2B]/95 via-[#123D2B]/70 to-[#123D2B]/30 md:bg-gradient-to-r md:from-[#123D2B]/90 md:via-[#123D2B]/60 md:to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/70 to-ink/30 md:bg-gradient-to-r md:from-ink/90 md:via-ink/60 md:to-transparent"
         />
 
         <div className="relative z-10 flex min-h-[22rem] items-end p-6 sm:p-8 md:min-h-[26rem] md:items-center md:p-12">
@@ -135,7 +135,7 @@ export function MarketplaceHome() {
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#explore-projects"
-                className="flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#123D2B] transition hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-ink transition hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <ArrowDown size={17} aria-hidden="true" />
                 Browse projects
@@ -144,6 +144,19 @@ export function MarketplaceHome() {
           </div>
         </div>
       </section>
+
+      <p className="mt-2 text-right text-caption text-muted">
+        Photo by{' '}
+        <a
+          href="https://unsplash.com/photos/lush-green-tea-plantation-on-a-misty-hillside-ZWdrM9IBBIE"
+          className="underline-offset-4 hover:underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Erik Esly
+        </a>{' '}
+        on Unsplash
+      </p>
 
       <section
         id="explore-projects"
@@ -254,7 +267,7 @@ export function MarketplaceHome() {
                   key={project.projectId}
                   className="overflow-hidden rounded-2xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
                 >
-                  <div className="relative flex h-44 items-center justify-center bg-gradient-to-br from-[#DCEBDD] to-[#9DBD9A]">
+                  <div className="relative flex h-44 items-center justify-center bg-gradient-to-br from-tint to-brand/40">
                     {project.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -263,7 +276,7 @@ export function MarketplaceHome() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <Leaf size={48} className="text-[#315F3D]/60" aria-hidden="true" />
+                      <Leaf size={48} className="text-brand/60" aria-hidden="true" />
                     )}
 
                     <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-brand">
@@ -288,7 +301,7 @@ export function MarketplaceHome() {
                       <span className="font-bold text-ink">{progress.toFixed(0)}%</span>
                     </div>
 
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E8EEE9]">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-tint">
                       <div
                         className="h-full rounded-full bg-brand"
                         style={{ width: `${progress}%` }}
