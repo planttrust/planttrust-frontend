@@ -143,9 +143,6 @@ export function LoginForm() {
                 <label htmlFor="login-password" className="text-label">
                   Password
                 </label>
-                <Link href="/forgot-password" className="text-label text-brand">
-                  Forgot password?
-                </Link>
               </div>
               <div className="relative">
                 <input

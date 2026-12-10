@@ -1,0 +1,19 @@
+.m5-anchor-progress {
+  appearance: none;
+  border: 0;
+  background: var(--color-tint);
+}
+
+.m5-anchor-progress::-webkit-progress-bar {
+  background: var(--color-tint);
+}
+
+.m5-anchor-progress::-webkit-progress-value {
+  border-radius: 9999px;
+  background: var(--color-brand);
+}
+
+.m5-anchor-progress::-moz-progress-bar {
+  border-radius: 9999px;
+  background: var(--color-brand);
+}
