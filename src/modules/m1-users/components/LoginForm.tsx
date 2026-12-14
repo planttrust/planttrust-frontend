@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '@/shared/api/client';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import type { Role } from '@/shared/auth/session';
@@ -38,6 +38,17 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const workspace = workspaceFor(role);
 
+  // Next.js keeps this page alive in the background (cacheComponents in next.config.ts),
+  // so whatever was typed would still be here when someone comes back, even after log out.
+  // Empty the password whenever the page is left.
+  useEffect(
+    () => () => {
+      setPassword('');
+      setShowPassword(false);
+    },
+    [],
+  );
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -46,6 +57,11 @@ export function LoginForm() {
       await login({ email, password, role });
       // The backend set the httpOnly cookie; ask it who is logged in so the whole app knows.
       await refresh();
+      // Signed in: empty the form so the next visit to this page starts clean.
+      setEmail('');
+      setPassword('');
+      setShowPassword(false);
+      setBusy(false);
       router.push(workspace.home);
     } catch (err) {
       setError(errorMessage(err));
