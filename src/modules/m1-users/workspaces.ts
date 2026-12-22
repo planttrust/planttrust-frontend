@@ -1,4 +1,11 @@
-import { Bot, FolderKanban, LayoutGrid, ShieldCheck, type LucideIcon } from 'lucide-react';
+import {
+  BadgeCheck,
+  Bot,
+  FolderKanban,
+  LayoutGrid,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Role } from '@/shared/auth/session';
 
 /** One link in the workspace sidebar. Only add pages that exist. */
@@ -38,7 +45,11 @@ export const WORKSPACES: Workspace[] = [
     help: 'Manage your projects and submit milestone evidence.',
     home: '/company/projects',
     icon: 'M4 21V3h12v18M16 10h4v11M8 7h4M8 11h4M8 15h4M2 21h20',
-    links: [{ label: 'My projects', href: '/company/projects', icon: FolderKanban }, assistant],
+    links: [
+      { label: 'My projects', href: '/company/projects', icon: FolderKanban },
+      { label: 'Application', href: '/company/application', icon: BadgeCheck },
+      assistant,
+    ],
   },
   {
     role: 'admin',
@@ -60,4 +71,10 @@ export const WORKSPACES: Workspace[] = [
 
 export function workspaceFor(role: Role): Workspace {
   return WORKSPACES.find((w) => w.role === role) ?? WORKSPACES[0];
+}
+
+/** Where "Go to your workspace" leads, or null while a role has no screens yet (administrators). */
+export function workspaceHome(role: Role): string | null {
+  const workspace = workspaceFor(role);
+  return workspace.links.length > 0 ? workspace.home : null;
 }

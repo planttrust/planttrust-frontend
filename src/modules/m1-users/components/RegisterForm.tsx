@@ -8,7 +8,8 @@ import { ApiError } from '@/shared/api/client';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { Button } from '@/shared/ui/Button';
 import { Field } from '@/shared/ui/Field';
-import { register } from '../api';
+import { register, sendVerificationCode } from '../api';
+import { EMAIL_PATTERN, fieldError, passwordProblem, tooManyMessage } from '../forms';
 import type { RegisterInput } from '../types';
 import { workspaceFor } from '../workspaces';
 import { WorkspaceIcon } from './WorkspaceIcon';
@@ -33,44 +34,29 @@ const EMPTY = {
 type Values = typeof EMPTY;
 type Errors = Partial<Record<keyof Values, string>>;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** The same limits as the backend (contracts/m1-users.md), so most mistakes show before sending. */
 function check(v: Values, role: SignUpRole): Errors {
   const e: Errors = {};
   if (v.name.trim().length < 2) e.name = 'Enter your full name.';
-  if (!EMAIL.test(v.email.trim())) e.email = 'Enter a valid email address.';
-  if (v.password.length < 8) e.password = 'Use at least 8 characters.';
-  // The backend limit is 72 bytes, and Sinhala or Tamil letters take 3 bytes each.
-  else if (new TextEncoder().encode(v.password).length > 72)
-    e.password = 'This password is too long.';
+  if (!EMAIL_PATTERN.test(v.email.trim())) e.email = 'Enter a valid email address.';
+  const password = passwordProblem(v.password);
+  if (password) e.password = password;
   if (v.confirm !== v.password) e.confirm = "The passwords don't match.";
   if (role === 'company') {
     if (v.companyName.trim().length < 2) e.companyName = 'Enter the registered company name.';
     if (v.registrationNumber.trim().length < 2)
       e.registrationNumber = 'Enter the registration number.';
-    if (!EMAIL.test(v.contactEmail.trim())) e.contactEmail = 'Enter a valid email address.';
+    if (!EMAIL_PATTERN.test(v.contactEmail.trim())) e.contactEmail = 'Enter a valid email address.';
   }
   return e;
-}
-
-/** The backend's message for the password field, e.g. "This password is too common…". */
-function passwordProblem(err: unknown): string | undefined {
-  if (!(err instanceof ApiError) || err.status !== 400) return undefined;
-  const password = (err.details as { fieldErrors?: { password?: unknown } } | undefined)
-    ?.fieldErrors?.password;
-  return Array.isArray(password) && typeof password[0] === 'string' ? password[0] : undefined;
 }
 
 /** The backend's own message when it helps (email taken, too many tries); a plain one otherwise. */
 function errorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 400) return 'Some details are not valid. Please check them and try again.';
-    if (err.status === 429 && err.retryAfterSeconds) {
-      const minutes = Math.ceil(err.retryAfterSeconds / 60);
-      return `${err.message} (try again in ${minutes} minute${minutes === 1 ? '' : 's'}).`;
-    }
-    if ([0, 409, 429].includes(err.status)) return err.message;
+    if (err.status === 429) return tooManyMessage(err);
+    if ([0, 409].includes(err.status)) return err.message;
   }
   return 'Something went wrong. Please try again.';
 }
@@ -133,18 +119,23 @@ export function RegisterForm() {
         : { role, ...account };
     try {
       await register(input);
+      // Email the first 6-digit code now, so it's waiting when the next page opens. If this fails,
+      // that page has "Send a new code".
+      const sent = await sendVerificationCode().then(
+        () => true,
+        () => false,
+      );
       // The backend created the account and set the login cookie; tell the whole app who this is.
       await refresh();
       // Account created: empty the whole form so nothing is left on the page.
-      // `role` below is still the account type just created, so the redirect is unchanged.
       setRole('investor');
       setValues(EMPTY);
       setErrors({});
       setShowPasswords(false);
       setBusy(false);
-      router.push(workspaceFor(role).home);
+      router.push(sent ? '/verify-email?sent=1' : '/verify-email');
     } catch (err) {
-      const password = passwordProblem(err);
+      const password = fieldError(err, 'password');
       if (password) {
         setErrors({ password });
         setError('Please check the highlighted fields.');
