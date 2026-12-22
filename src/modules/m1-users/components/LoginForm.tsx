@@ -58,6 +58,8 @@ export function LoginForm() {
       // The backend set the httpOnly cookie; ask it who is logged in so the whole app knows.
       await refresh();
       // Signed in: empty the form so the next visit to this page starts clean.
+      // `workspace` below still holds the role used to sign in, so the redirect is unchanged.
+      setRole('investor');
       setEmail('');
       setPassword('');
       setShowPassword(false);

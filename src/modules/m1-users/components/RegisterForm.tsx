@@ -136,6 +136,8 @@ export function RegisterForm() {
       // The backend created the account and set the login cookie; tell the whole app who this is.
       await refresh();
       // Account created: empty the whole form so nothing is left on the page.
+      // `role` below is still the account type just created, so the redirect is unchanged.
+      setRole('investor');
       setValues(EMPTY);
       setErrors({});
       setShowPasswords(false);
