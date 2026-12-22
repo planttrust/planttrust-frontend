@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ApiError } from '@/shared/api/client';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { Button } from '@/shared/ui/Button';
@@ -86,6 +86,16 @@ export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Next.js keeps this page alive in the background (cacheComponents in next.config.ts),
+  // so empty both password fields whenever the page is left.
+  useEffect(
+    () => () => {
+      setValues((v) => ({ ...v, password: '', confirm: '' }));
+      setShowPasswords(false);
+    },
+    [],
+  );
+
   /** Saves what was typed and clears that field's message. */
   function update(key: keyof Values) {
     return (e: ChangeEvent<HTMLInputElement>) => {
@@ -125,6 +135,13 @@ export function RegisterForm() {
       await register(input);
       // The backend created the account and set the login cookie; tell the whole app who this is.
       await refresh();
+      // Account created: empty the whole form so nothing is left on the page.
+      // `role` below is still the account type just created, so the redirect is unchanged.
+      setRole('investor');
+      setValues(EMPTY);
+      setErrors({});
+      setShowPasswords(false);
+      setBusy(false);
       router.push(workspaceFor(role).home);
     } catch (err) {
       const password = passwordProblem(err);
