@@ -1,5 +1,11 @@
 import { apiRequest } from '@/shared/api/client';
-import type { AuditVerification, DashboardSummary, ModuleHealth, TrustIndex } from './types';
+import type {
+  AuditEvent,
+  AuditVerification,
+  DashboardSummary,
+  ModuleHealth,
+  TrustIndex,
+} from './types';
 
 const BASE = '/api/audit';
 
@@ -28,6 +34,10 @@ export async function getDashboard(signal?: AbortSignal): Promise<DashboardSumma
     pendingAnchors: payload.pendingAnchors,
     companies: payload.companies,
   };
+}
+
+export function getRecentAuditEvents(signal?: AbortSignal) {
+  return apiRequest<AuditEvent[]>(`${BASE}/dashboard/events`, { signal });
 }
 
 /** Public check of a stored audit hash. Throws 400 for a badly formed hash, 404 if not found. */
