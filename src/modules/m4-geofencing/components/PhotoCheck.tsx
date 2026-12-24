@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { ApiError } from '@/shared/api/client';
 import { Button } from '@/shared/ui/Button';
 import { checkPhoto } from '../api';
@@ -9,7 +9,7 @@ import { CameraCapture } from './CameraCapture';
 
 interface Photo {
   url: string; // object URL for the preview
-  accuracyMetres: number | null; // null for a chosen file
+  accuracyMetres: number;
 }
 
 type State =
@@ -21,10 +21,9 @@ type State =
 
 const takenFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
-/** Take or choose a site photo and see whether it was taken inside the project's land. */
+/** Take a live site photo and see whether it was taken inside the project's land. */
 export function PhotoCheck({ projectId }: { projectId: string }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
-  const fileInput = useRef<HTMLInputElement>(null);
   const photoUrl = 'photo' in state ? state.photo.url : null;
 
   useEffect(() => {
@@ -32,7 +31,7 @@ export function PhotoCheck({ projectId }: { projectId: string }) {
     return () => URL.revokeObjectURL(photoUrl);
   }, [photoUrl]);
 
-  async function check(file: File, accuracyMetres: number | null) {
+  async function check(file: File, accuracyMetres: number) {
     const photo = { url: URL.createObjectURL(file), accuracyMetres };
     setState({ kind: 'checking', photo });
     try {
@@ -41,12 +40,6 @@ export function PhotoCheck({ projectId }: { projectId: string }) {
       const message = err instanceof ApiError ? err.message : 'The check failed. Please try again.';
       setState({ kind: 'error', message });
     }
-  }
-
-  function onFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = ''; // so the same file can be chosen again
-    if (file) void check(file, null);
   }
 
   return (
@@ -91,27 +84,13 @@ export function PhotoCheck({ projectId }: { projectId: string }) {
           <Button disabled={state.kind === 'checking'} onClick={() => setState({ kind: 'camera' })}>
             {state.kind === 'idle' ? 'Open camera' : 'Take another photo'}
           </Button>
-          <Button
-            variant="secondary"
-            disabled={state.kind === 'checking'}
-            onClick={() => fileInput.current?.click()}
-          >
-            Choose a photo file
-          </Button>
-          <input ref={fileInput} type="file" accept="image/jpeg" hidden onChange={onFile} />
         </div>
       )}
     </section>
   );
 }
 
-function Result({
-  result,
-  accuracyMetres,
-}: {
-  result: PhotoCheckResult;
-  accuracyMetres: number | null;
-}) {
+function Result({ result, accuracyMetres }: { result: PhotoCheckResult; accuracyMetres: number }) {
   const verdict = !result.hasGps
     ? { title: 'No location in this photo', tone: 'bg-[#fdf3e1] text-[#8a5a00]' }
     : result.inside
@@ -122,9 +101,7 @@ function Result({
     <div className="flex flex-col gap-2">
       <p className={`rounded-[12px] p-3 text-heading ${verdict.tone}`}>{verdict.title}</p>
       {!result.hasGps && (
-        <p className="text-caption text-muted">
-          Take the photo with the camera here, or choose one that still has its GPS position.
-        </p>
+        <p className="text-caption text-muted">Take the photo again with location turned on.</p>
       )}
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-caption">
         {result.lat !== null && result.lng !== null && (
@@ -132,7 +109,7 @@ function Result({
             <dt className="text-muted">Position</dt>
             <dd>
               {result.lat.toFixed(6)}, {result.lng.toFixed(6)}
-              {accuracyMetres !== null && ` (within about ${Math.round(accuracyMetres)} m)`}
+              {` (within about ${Math.round(accuracyMetres)} m)`}
             </dd>
           </>
         )}

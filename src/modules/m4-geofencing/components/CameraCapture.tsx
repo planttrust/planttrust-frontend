@@ -47,9 +47,7 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
         if (video.current) video.current.srcObject = opened;
       } catch {
         if (!cancelled) {
-          setError(
-            "The camera can't be opened. Allow camera access, and use HTTPS or localhost, or choose a photo file instead.",
-          );
+          setError("The camera can't be opened. Allow camera access, and use HTTPS or localhost.");
         }
       }
     }
