@@ -3,6 +3,7 @@ import type {
   LatLng,
   LocationCheck,
   ModuleHealth,
+  PhotoCheckResult,
   ProjectDetail,
   RegisterProjectInput,
 } from './types';
@@ -29,4 +30,12 @@ export function checkLocation(projectId: string, point: LatLng) {
     method: 'POST',
     body: { projectId, ...point },
   });
+}
+
+/** Whether a JPEG's GPS position is inside one of the company's own projects. */
+export function checkPhoto(projectId: string, photo: File) {
+  const body = new FormData();
+  body.set('projectId', projectId);
+  body.set('photo', photo);
+  return apiRequest<PhotoCheckResult>(`${BASE}/photos/check`, { method: 'POST', body });
 }

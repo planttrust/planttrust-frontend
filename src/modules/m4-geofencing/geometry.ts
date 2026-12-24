@@ -4,6 +4,11 @@
 
 import type { LatLng } from './types';
 
+/** Land size the backend accepts. Larger than WARN_AREA_HECTARES is allowed, with a warning. */
+export const MIN_AREA_HECTARES = 0.5;
+export const WARN_AREA_HECTARES = 1000;
+export const MAX_AREA_HECTARES = 5000;
+
 const EARTH_RADIUS_M = 6_371_008.8;
 const SQ_M_PER_HECTARE = 10_000;
 /** Points closer than this (in degrees, about 1 cm) count as the same point. */
@@ -67,8 +72,8 @@ export function areaHectares(ring: LatLng[]): number {
   return Math.abs(twiceArea) / 2 / SQ_M_PER_HECTARE;
 }
 
-/** What is wrong with the drawn boundary, in plain words. Empty when it can be saved. */
-export function boundaryProblems(drawn: LatLng[]): string[] {
+/** What is wrong with the shape of the drawn boundary. Empty when the shape is fine. */
+export function shapeProblems(drawn: LatLng[]): string[] {
   const points = openRing(drawn);
   const distinct = points.filter((p, i) => points.findIndex((q) => samePoint(p, q)) === i);
   if (distinct.length < 3) return ['Mark at least 3 corners of the land on the map.'];
@@ -86,4 +91,26 @@ export function boundaryProblems(drawn: LatLng[]): string[] {
   }
   if (areaHectares(points) <= 0) return ['The corners are all in a line, so the land has no area.'];
   return [];
+}
+
+/** What is wrong with the drawn boundary, in plain words. Empty when it can be saved. */
+export function boundaryProblems(drawn: LatLng[]): string[] {
+  const problems = shapeProblems(drawn);
+  if (problems.length > 0) return problems;
+  const hectares = areaHectares(drawn);
+  if (hectares < MIN_AREA_HECTARES) {
+    return [`The land must be at least ${MIN_AREA_HECTARES} hectares. Check the corners.`];
+  }
+  if (hectares > MAX_AREA_HECTARES) {
+    return [
+      `The land must be at most ${MAX_AREA_HECTARES.toLocaleString('en-US')} hectares. Zoom in and mark the corners again.`,
+    ];
+  }
+  return [];
+}
+
+/** A warning for unusually large land that is still accepted, or null. */
+export function areaWarning(drawn: LatLng[]): string | null {
+  if (boundaryProblems(drawn).length > 0 || areaHectares(drawn) <= WARN_AREA_HECTARES) return null;
+  return `This is more than ${WARN_AREA_HECTARES.toLocaleString('en-US')} hectares. Check the corners before you continue.`;
 }

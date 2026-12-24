@@ -93,6 +93,18 @@ export interface LocationCheck {
   inside: boolean;
 }
 
+/** What POST /api/geofencing/photos/check returns. */
+export interface PhotoCheckResult {
+  projectId: string;
+  photoHash: string;
+  hasGps: boolean;
+  lat: number | null;
+  lng: number | null;
+  inside: boolean | null; // null when the photo has no GPS position
+  takenAt: string | null;
+  device: string | null;
+}
+
 /** Sri Lanka's 25 districts, as the backend accepts them. */
 export const SRI_LANKA_DISTRICTS = [
   'Ampara',
