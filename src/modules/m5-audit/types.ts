@@ -22,6 +22,12 @@ export interface AuditVerification {
   anchoredAt: string | null;
 }
 
+/** GET /api/audit/dashboard/events (regulator). */
+export interface AuditEvent extends AuditVerification {
+  type: string;
+  createdAt: string;
+}
+
 export interface ModuleHealth {
   module: string;
   status: string;
