@@ -5,7 +5,7 @@ import { Wallet } from 'lucide-react';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { Button, buttonClasses } from '@/shared/ui/Button';
 import { listListings, listMyInvestments } from '../api';
-import { formatDateTime } from '../format';
+import { formatDateTime, formatLkr } from '../format';
 import { useNotice, useResource } from '../hooks';
 import { investmentErrorMessage } from '../investment';
 import { InvestmentControls, InvestmentSummary, NoticeMessage } from './InvestmentParts';
@@ -103,7 +103,7 @@ function InvestmentList() {
                 <Link
                   href={`/investments/${encodeURIComponent(investment.id)}`}
                   className="w-fit text-label text-brand hover:underline"
-                  aria-label={`View details of your investment in ${title}`}
+                  aria-label={`View details of your ${formatLkr(investment.amount)} investment in ${title}, made on ${formatDateTime(investment.createdAt)}`}
                 >
                   View details
                 </Link>
