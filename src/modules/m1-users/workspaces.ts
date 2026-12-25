@@ -4,6 +4,7 @@ import {
   FolderKanban,
   LayoutGrid,
   ShieldCheck,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/shared/auth/session';
@@ -37,7 +38,11 @@ export const WORKSPACES: Workspace[] = [
     help: 'Follow your investments and discover land projects.',
     home: '/projects',
     icon: 'M20 8H4V5l13-2v5M4 8v12h16V8M16 12h5v5h-5z',
-    links: [{ label: 'Explore projects', href: '/projects', icon: LayoutGrid }, assistant],
+    links: [
+      { label: 'Explore projects', href: '/projects', icon: LayoutGrid },
+      { label: 'My investments', href: '/investments', icon: Wallet },
+      assistant,
+    ],
   },
   {
     role: 'company',
