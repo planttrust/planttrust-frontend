@@ -13,3 +13,7 @@ export const statusLabel: Record<Listing['status'], string> = {
   open: 'Open for investment',
   funded: 'Funded',
 };
+
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('en-LK', { dateStyle: 'medium', timeStyle: 'short' });
+}

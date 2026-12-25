@@ -21,6 +21,7 @@ import { Button, buttonClasses } from '@/shared/ui/Button';
 import { getListing } from '../api';
 import { formatLkr, fundingProgress, statusLabel } from '../format';
 import type { Listing } from '../types';
+import { InvestmentPanel } from './InvestmentPanel';
 
 type State =
   | { kind: 'loading' }
@@ -91,7 +92,13 @@ function NotYetAvailable() {
   return <span className="font-normal text-muted">Not available yet</span>;
 }
 
-function Overview({ listing }: { listing: Listing }) {
+function Overview({
+  listing,
+  onFundingChanged,
+}: {
+  listing: Listing;
+  onFundingChanged: () => void;
+}) {
   const progress = fundingProgress(listing);
 
   return (
@@ -164,9 +171,7 @@ function Overview({ listing }: { listing: Listing }) {
             </Fact>
           </dl>
 
-          <p className="rounded-control bg-tint px-4 py-3 text-caption text-ink">
-            Investing in projects is not available yet.
-          </p>
+          <InvestmentPanel listing={listing} onFundingChanged={onFundingChanged} />
         </section>
 
         <section
@@ -245,11 +250,21 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
     setAttempt((n) => n + 1);
   }
 
+  /** After an investment changes. If this fails, the figures already on screen stay. */
+  function refreshListing() {
+    getListing(projectId).then(
+      (listing) => setState({ kind: 'ready', listing }),
+      () => {},
+    );
+  }
+
   if (state.kind === 'loading') return <ProjectOverviewLoading />;
 
   return (
     <PageShell>
-      {state.kind === 'ready' && <Overview listing={state.listing} />}
+      {state.kind === 'ready' && (
+        <Overview listing={state.listing} onFundingChanged={refreshListing} />
+      )}
 
       {state.kind === 'not-found' && (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-10 text-center">
