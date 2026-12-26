@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { workspaceFor } from '@/modules/m1-users/workspaces';
+import { workspaceHome } from '@/modules/m1-users/workspaces';
 import { useAuth } from '@/shared/auth/AuthProvider';
 
 const LINKS = [
@@ -72,6 +72,8 @@ export function HomeHeader() {
   }, [menuOpen]);
 
   const signedIn = status === 'signed-in' && user;
+  // Null for administrators: they have no workspace screens yet, so there's no link to show.
+  const home = signedIn ? workspaceHome(user.role) : null;
 
   return (
     <header
@@ -106,25 +108,22 @@ export function HomeHeader() {
           </nav>
 
           <div className="ml-auto flex items-center gap-1 lg:ml-0">
-            {signedIn ? (
-              <Link
-                href={workspaceFor(user.role).home}
-                className={`hidden md:inline-flex ${solidPill}`}
-              >
-                Go to your workspace
-              </Link>
-            ) : (
-              status === 'signed-out' && (
-                <>
-                  <Link href="/register" className={`hidden lg:inline-flex ${navPill}`}>
-                    Create an account
+            {signedIn
+              ? home && (
+                  <Link href={home} className={`hidden md:inline-flex ${solidPill}`}>
+                    Go to your workspace
                   </Link>
-                  <Link href="/login" className={`inline-flex ${solidPill}`}>
-                    Sign in
-                  </Link>
-                </>
-              )
-            )}
+                )
+              : status === 'signed-out' && (
+                  <>
+                    <Link href="/register" className={`hidden lg:inline-flex ${navPill}`}>
+                      Create an account
+                    </Link>
+                    <Link href="/login" className={`inline-flex ${solidPill}`}>
+                      Sign in
+                    </Link>
+                  </>
+                )}
             <button
               type="button"
               aria-expanded={menuOpen}
@@ -168,12 +167,11 @@ export function HomeHeader() {
             </nav>
             <div className="mt-2 border-t border-border pt-3">
               {signedIn ? (
-                <Link
-                  href={workspaceFor(user.role).home}
-                  className={`flex ${solidPill} w-full justify-center`}
-                >
-                  Go to your workspace
-                </Link>
+                home && (
+                  <Link href={home} className={`flex ${solidPill} w-full justify-center`}>
+                    Go to your workspace
+                  </Link>
+                )
               ) : (
                 <Link
                   href="/register"

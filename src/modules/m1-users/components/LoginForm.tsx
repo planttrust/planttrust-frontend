@@ -10,6 +10,7 @@ import type { Role } from '@/shared/auth/session';
 import { Button, buttonClasses } from '@/shared/ui/Button';
 import { Field } from '@/shared/ui/Field';
 import { login } from '../api';
+import { safeNextPath, tooManyMessage } from '../forms';
 import { WORKSPACES, workspaceFor } from '../workspaces';
 import { WorkspaceIcon } from './WorkspaceIcon';
 
@@ -17,10 +18,7 @@ import { WorkspaceIcon } from './WorkspaceIcon';
 function errorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 400) return 'Please enter a valid email and password.';
-    if (err.status === 429 && err.retryAfterSeconds) {
-      const minutes = Math.ceil(err.retryAfterSeconds / 60);
-      return `${err.message} (try again in ${minutes} minute${minutes === 1 ? '' : 's'}).`;
-    }
+    if (err.status === 429) return tooManyMessage(err);
     if ([0, 401, 403, 429].includes(err.status)) return err.message;
   }
   return 'Something went wrong. Please try again.';
@@ -64,7 +62,9 @@ export function LoginForm() {
       setPassword('');
       setShowPassword(false);
       setBusy(false);
-      router.push(workspace.home);
+      // Back to the page that sent the user here (RequireRole adds ?next=), else the workspace.
+      const next = safeNextPath(new URLSearchParams(window.location.search).get('next'));
+      router.push(next ?? workspace.home);
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -161,6 +161,9 @@ export function LoginForm() {
                 <label htmlFor="login-password" className="text-label">
                   Password
                 </label>
+                <Link href="/forgot-password" className="text-label text-brand">
+                  Forgot password?
+                </Link>
               </div>
               <div className="relative">
                 <input

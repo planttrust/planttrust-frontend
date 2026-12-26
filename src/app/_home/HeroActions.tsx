@@ -1,18 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { workspaceFor } from '@/modules/m1-users/workspaces';
+import { workspaceHome } from '@/modules/m1-users/workspaces';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { buttonClasses } from '@/shared/ui/Button';
 
 /** Hero buttons. Signed-in visitors get their workspace instead of the sign-up path. */
 export function HeroActions() {
   const { user, status } = useAuth();
+  // Null for administrators: they have no workspace screens yet.
+  const home = status === 'signed-in' && user ? workspaceHome(user.role) : null;
 
   return (
     <div className="mt-8 flex flex-wrap gap-3">
-      {status === 'signed-in' && user ? (
-        <Link href={workspaceFor(user.role).home} className={buttonClasses('primary')}>
+      {home ? (
+        <Link href={home} className={buttonClasses('primary')}>
           Go to your workspace
         </Link>
       ) : (
