@@ -68,9 +68,16 @@ export function LandMap({
     import('leaflet').then((mod) => {
       const L = (mod as { default?: typeof Leaflet }).default ?? mod;
       if (cancelled || !containerRef.current) return;
-      const map = L.map(containerRef.current, { scrollWheelZoom: false }).setView(SRI_LANKA, 7);
+      const map = L.map(containerRef.current, {
+        scrollWheelZoom: false,
+        // While drawing, a double click would add two corners in one place as well as zooming.
+        doubleClickZoom: !drawingRef.current,
+      }).setView(SRI_LANKA, 7);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
+        // OpenStreetMap has tiles up to zoom 19. Beyond that they are enlarged, so small land can
+        // still be marked precisely.
+        maxNativeZoom: 19,
+        maxZoom: 23,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
       map.on('click', (e: Leaflet.LeafletMouseEvent) => {

@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/api/client';
 import { Button, buttonClasses } from '@/shared/ui/Button';
 import { Field } from '@/shared/ui/Field';
 import { registerProject } from '../api';
-import { areaHectares, boundaryProblems, closeRing } from '../geometry';
+import { areaHectares, areaWarning, boundaryProblems, closeRing, shapeProblems } from '../geometry';
 import {
   SRI_LANKA_DISTRICTS,
   type LatLng,
@@ -205,6 +205,13 @@ export function RegisterProjectForm() {
 
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
+  // Errors appear on Continue. Each one then goes as soon as its field is fixed.
+  const current = validateStep(step, draft);
+  const shownErrors: Errors = {};
+  for (const key of Object.keys(errors)) {
+    if (current[key]) shownErrors[key] = current[key];
+  }
+
   function goTo(target: number) {
     setErrors({});
     setStep(target);
@@ -301,29 +308,29 @@ export function RegisterProjectForm() {
           {step + 1}. {STEPS[step]}
         </h2>
 
-        {step === 0 && <ProjectStep draft={draft} update={update} errors={errors} />}
-        {step === 1 && <LandStep draft={draft} update={update} errors={errors} />}
+        {step === 0 && <ProjectStep draft={draft} update={update} errors={shownErrors} />}
+        {step === 1 && <LandStep draft={draft} update={update} errors={shownErrors} />}
         {step === 2 && (
           <DocumentsStep
             draft={draft}
             update={update}
             apply={setDraft}
-            errors={errors}
+            errors={shownErrors}
             newKey={() => nextKey.current++}
           />
         )}
-        {step === 3 && <FundingStep draft={draft} update={update} errors={errors} />}
+        {step === 3 && <FundingStep draft={draft} update={update} errors={shownErrors} />}
         {step === 4 && (
           <MilestonesStep
             draft={draft}
             update={update}
-            errors={errors}
+            errors={shownErrors}
             newKey={() => nextKey.current++}
           />
         )}
         {step === 5 && <ReviewStep draft={draft} update={update} onEdit={goTo} />}
 
-        {Object.keys(errors).length > 0 && (
+        {Object.keys(shownErrors).length > 0 && (
           <p role="alert" className="text-label text-red-700">
             Please fix the highlighted fields to continue.
           </p>
@@ -416,7 +423,8 @@ function LandStep({ draft, update, errors }: StepProps) {
   const [lng, setLng] = useState('');
   const [pointError, setPointError] = useState<string | null>(null);
   const points = draft.points;
-  const area = boundaryProblems(points).length === 0 ? areaHectares(points) : null;
+  const area = shapeProblems(points).length === 0 ? areaHectares(points) : null;
+  const warning = areaWarning(points);
 
   function addTyped() {
     const p = { lat: Number(lat), lng: Number(lng) };
@@ -493,6 +501,7 @@ function LandStep({ draft, update, errors }: StepProps) {
             {errors.boundary}
           </p>
         )}
+        {warning && <AreaWarning text={warning} />}
       </div>
 
       <details className="rounded-[12px] border border-border p-4">
@@ -815,6 +824,7 @@ function ReviewStep({
   onEdit: (step: number) => void;
 }) {
   const area = areaHectares(draft.points);
+  const warning = areaWarning(draft.points);
   return (
     <>
       <ReviewSection title="Project & photo" onEdit={() => onEdit(0)}>
@@ -829,6 +839,7 @@ function ReviewStep({
           label="Boundary"
           value={`${draft.points.length} corners · about ${formatHectares(area)}`}
         />
+        {warning && <AreaWarning text={warning} />}
       </ReviewSection>
       <ReviewSection title="Documents" onEdit={() => onEdit(2)}>
         {draft.documents.length === 0 ? (
@@ -896,6 +907,14 @@ function ReviewStep({
         ))}
       </fieldset>
     </>
+  );
+}
+
+function AreaWarning({ text }: { text: string }) {
+  return (
+    <p role="status" className="rounded-[12px] bg-[#fdf3e1] p-3 text-label text-[#8a5a00]">
+      {text}
+    </p>
   );
 }
 

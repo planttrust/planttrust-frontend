@@ -15,6 +15,7 @@ import {
   formatLkr,
 } from './formParts';
 import { LandMap, type MapShape } from './LandMap';
+import { PhotoCheck } from './PhotoCheck';
 
 type State =
   | { kind: 'loading' }
@@ -307,6 +308,7 @@ function ProjectDetails({ project: p }: { project: ProjectDetail }) {
             </ul>
           )}
         </div>
+        <PhotoCheck projectId={p.id} />
         <LocationChecker project={p} />
       </div>
     </section>

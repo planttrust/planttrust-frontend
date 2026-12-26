@@ -6,6 +6,7 @@ import { Button, buttonClasses } from '@/shared/ui/Button';
 import { useRegulatorDashboard } from '../useRegulatorDashboard';
 import { AuditSummary } from './AuditSummary';
 import { CompanyRiskRanking } from './CompanyRiskRanking';
+import { RecentAuditEvents } from './RecentAuditEvents';
 import './regulator-layout.css';
 
 export function RegulatorHome() {
@@ -51,14 +52,18 @@ function RegulatorDashboard() {
         <Button
           variant="secondary"
           disabled={loading || retryAt !== undefined}
-          onClick={() => void load()}
+          onClick={() => void load(state.status === 'success')}
           aria-describedby={failure ? 'm5-dashboard-error' : undefined}
         >
           {failure ? 'Retry' : loading ? 'Loading dashboard…' : 'Refresh dashboard'}
         </Button>
       </div>
       <p role="status" className="sr-only">
-        {loading ? 'Loading audit dashboard.' : summary ? 'Audit dashboard updated.' : ''}
+        {loading
+          ? 'Loading audit dashboard.'
+          : state.status === 'success' && state.refreshed
+            ? 'Audit dashboard updated.'
+            : ''}
       </p>
       <div className="grid gap-5 sm:gap-6">
         {failure && (
@@ -74,6 +79,10 @@ function RegulatorDashboard() {
           </p>
         )}
         <AuditSummary summary={summary} loading={loading} />
+        <RecentAuditEvents
+          events={state.status === 'success' ? state.events : null}
+          loading={loading}
+        />
         <CompanyRiskRanking companies={summary?.companies ?? null} loading={loading} />
       </div>
     </main>

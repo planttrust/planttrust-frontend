@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/shared/api/client';
-import { getDashboard, InvalidDashboardResponse } from './api';
-import type { DashboardSummary } from './types';
+import { getDashboard, getRecentAuditEvents, InvalidDashboardResponse } from './api';
+import type { AuditEvent, DashboardSummary } from './types';
 
 type DashboardFailure =
   | { kind: 'session' | 'access'; message: string }
@@ -9,7 +9,12 @@ type DashboardFailure =
 
 type DashboardState =
   | { status: 'loading' }
-  | { status: 'success'; summary: DashboardSummary }
+  | {
+      status: 'success';
+      summary: DashboardSummary;
+      events: AuditEvent[] | null;
+      refreshed: boolean;
+    }
   | { status: 'error'; failure: DashboardFailure };
 
 export function useRegulatorDashboard() {
@@ -17,15 +22,18 @@ export function useRegulatorDashboard() {
   const inFlight = useRef<AbortController | null>(null);
   const retryNotBefore = useRef(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (refreshed = false) => {
     if (inFlight.current || Date.now() < retryNotBefore.current) return;
 
     const request = new AbortController();
     inFlight.current = request;
     setState({ status: 'loading' });
     try {
-      const summary = await getDashboard(request.signal);
-      if (!request.signal.aborted) setState({ status: 'success', summary });
+      const [summary, events] = await Promise.all([
+        getDashboard(request.signal),
+        getRecentAuditEvents(request.signal).catch(() => null),
+      ]);
+      if (!request.signal.aborted) setState({ status: 'success', summary, events, refreshed });
     } catch (error) {
       if (request.signal.aborted) return;
       const failure = describeFailure(error);

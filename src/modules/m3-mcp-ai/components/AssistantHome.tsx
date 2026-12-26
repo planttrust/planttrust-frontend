@@ -5,16 +5,19 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { ApiError } from '@/shared/api/client';
 import { Button } from '@/shared/ui/Button';
 import { sendChatMessage } from '../api';
+import type { ToolName } from '../types';
 
 // Design: the PlantTrust UI prototype, Workspace › Assistant (#assistant).
-// Sprint 1 shows only what the backend answers today: which projects are open. The project
-// context picker, "Project at a glance", "Check an offer" and the project questions are added
-// in the sprints that build them (see contracts/m3-mcp-ai.md).
+// Sprint 2: the open projects, and one project's details, funding and Trust Index. Each answer
+// shows which tool answered. The project context picker, "Project at a glance" and "Check an
+// offer" are added in the sprints that build them (see contracts/m3-mcp-ai.md).
 
 interface Message {
   id: number;
   role: 'user' | 'assistant';
   text: string;
+  toolUsed?: string | null; // assistant messages: the tool that answered (null: no tool)
+  data?: unknown; // assistant messages: the tool's data, for the follow-up buttons
 }
 
 /** Line icons from the prototype (24×24, drawn with a stroke). */
@@ -22,6 +25,8 @@ const ICONS = {
   sparkle: 'm12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   wallet: 'M20 8H4V5l13-2v5M4 8v12h16V8M16 12h5v5h-5z',
+  database:
+    'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
 };
 
 function Icon({ path, className = 'size-5' }: { path: string; className?: string }) {
@@ -41,11 +46,70 @@ function Icon({ path, className = 'size-5' }: { path: string; className?: string
   );
 }
 
-/** Questions the Sprint 1 assistant can answer (both use the list_open_projects tool). */
+/** First questions (both use the list_open_projects tool). */
 const SUGGESTIONS = [
   { text: 'Which projects are open?', icon: ICONS.grid },
-  { text: 'What can I invest in?', icon: ICONS.wallet },
+  // Investors and companies both use the assistant, so no investor-only wording.
+  { text: 'Which projects are available?', icon: ICONS.wallet },
 ];
+
+/** How each tool is named under an answer ("Answered with: …"). */
+const TOOL_LABELS: Record<ToolName, string> = {
+  list_open_projects: 'Open projects list',
+  get_project: 'Project details',
+  get_escrow_status: 'Funding totals',
+  get_trust_index: 'Trust Index',
+};
+
+function toolLabel(tool: string) {
+  return Object.hasOwn(TOOL_LABELS, tool) ? TOOL_LABELS[tool as ToolName] : tool;
+}
+
+/** Questions about the project of the last answer. "it" / "its" make the backend use that project. */
+const PROJECT_FOLLOW_UPS: { tool: ToolName; text: string }[] = [
+  { tool: 'get_escrow_status', text: 'How much has it raised?' },
+  { tool: 'get_trust_index', text: 'What is its Trust Index?' },
+  { tool: 'get_project', text: 'Show its details' },
+];
+
+/** Most "Tell me about …" buttons shown after the open-projects list. */
+const MAX_PROJECT_BUTTONS = 3;
+
+/** The project titles in a list_open_projects answer ({ projects: [{ title }] }). */
+function projectTitles(data: unknown): string[] {
+  if (typeof data !== 'object' || data === null) return [];
+  const projects = (data as { projects?: unknown }).projects;
+  if (!Array.isArray(projects)) return [];
+  return projects
+    .map((p: unknown) =>
+      typeof p === 'object' && p !== null ? (p as { title?: unknown }).title : null,
+    )
+    .filter((title): title is string => typeof title === 'string' && title.trim() !== '');
+}
+
+/**
+ * The buttons under the conversation, chosen from the last answer: its projects after the list,
+ * questions about the same project after a project answer, otherwise the first questions.
+ */
+function followUps(last: Message | undefined): string[] {
+  if (last?.role === 'assistant') {
+    if (last.toolUsed === 'list_open_projects') {
+      // Two projects can share a title: one button for it (a repeated button would also repeat
+      // the React key).
+      const titles = [...new Set(projectTitles(last.data))].slice(0, MAX_PROJECT_BUTTONS);
+      if (titles.length > 0) return titles.map((title) => `Tell me about ${title}`);
+    }
+    // A project answer that found nothing has data like { project: null }: no follow-ups about it.
+    const found =
+      typeof last.data === 'object' &&
+      last.data !== null &&
+      Object.values(last.data).some((v) => v !== null);
+    if (found && PROJECT_FOLLOW_UPS.some((f) => f.tool === last.toolUsed)) {
+      return PROJECT_FOLLOW_UPS.filter((f) => f.tool !== last.toolUsed).map((f) => f.text);
+    }
+  }
+  return SUGGESTIONS.map((s) => s.text);
+}
 
 const MAX_LENGTH = 1000;
 
@@ -124,10 +188,13 @@ function PageHeading() {
     <div className="flex flex-col gap-1">
       <p className="flex items-center gap-2 text-caption font-bold tracking-[1px] text-brand uppercase">
         <span aria-hidden="true" className="size-1.5 bg-brand" />
-        Investor assistant
+        PlantTrust assistant
       </p>
       <h1 className="text-title">A clearer view of your projects</h1>
-      <p className="text-muted">Ask which land projects are open for investment.</p>
+      <p className="text-muted">
+        Ask which land projects are open, then about one project: its details, funding and Trust
+        Index.
+      </p>
     </div>
   );
 }
@@ -170,7 +237,16 @@ export function AssistantHome() {
         conversationId ? { message: text, conversationId } : { message: text },
       );
       setConversationId(res.conversationId);
-      setMessages((m) => [...m, { id: nextId.current++, role: 'assistant', text: res.reply }]);
+      setMessages((m) => [
+        ...m,
+        {
+          id: nextId.current++,
+          role: 'assistant',
+          text: res.reply,
+          toolUsed: res.toolUsed,
+          data: res.data,
+        },
+      ]);
     } catch (err) {
       // Take the question back out of the chat. A typed question goes back into the box, so it
       // can be sent again; a suggestion can just be clicked again (the draft stays as it is).
@@ -234,7 +310,9 @@ export function AssistantHome() {
                 <Icon path={ICONS.sparkle} />
               </span>
               <h2 className="text-heading">What would you like to understand?</h2>
-              <p className="text-muted">Start with a question about the open projects.</p>
+              <p className="text-muted">
+                Start with the open projects, then ask about one of them.
+              </p>
               <div className="mt-4 grid w-full gap-3 sm:grid-cols-2">
                 {SUGGESTIONS.map((s) => (
                   <Button key={s.text} variant="secondary" onClick={() => void ask(s.text, false)}>
@@ -261,6 +339,12 @@ export function AssistantHome() {
                   <div key={m.id} className="flex flex-col gap-2 px-1">
                     <span className="text-caption font-bold text-muted">PlantTrust assistant</span>
                     <ReplyText text={m.text} />
+                    {m.toolUsed && (
+                      <p className="mt-1 flex items-center gap-1.5 text-caption text-muted">
+                        <Icon path={ICONS.database} className="size-4 text-brand" />
+                        Answered with: {toolLabel(m.toolUsed)}
+                      </p>
+                    )}
                   </div>
                 ),
               )}
@@ -275,9 +359,9 @@ export function AssistantHome() {
 
         {started && !sending && (
           <div className="flex flex-wrap gap-2 border-t border-border px-6 py-4 sm:px-8">
-            {SUGGESTIONS.map((s) => (
-              <Button key={s.text} variant="secondary" onClick={() => void ask(s.text, false)}>
-                {s.text}
+            {followUps(messages.at(-1)).map((text) => (
+              <Button key={text} variant="secondary" onClick={() => void ask(text, false)}>
+                {text}
               </Button>
             ))}
           </div>
@@ -306,7 +390,7 @@ export function AssistantHome() {
               onKeyDown={onKeyDown}
               maxLength={MAX_LENGTH}
               rows={2}
-              placeholder="Ask about open projects…"
+              placeholder="Ask about the open projects or one project…"
               aria-describedby="assistant-hint"
               className="min-h-12 min-w-0 flex-1 resize-y rounded-control border border-border bg-surface px-4 py-3 text-control text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             />

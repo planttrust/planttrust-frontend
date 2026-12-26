@@ -150,6 +150,17 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           Workspace <span aria-hidden="true">/</span>{' '}
           <span className="font-bold text-ink">{current?.label ?? workspace.label}</span>
         </p>
+        {!user.emailVerified && pathname !== '/verify-email' && (
+          <p className="border-b border-border bg-[#fff6e0] px-5 py-2.5 text-label font-normal text-ink lg:px-8">
+            Please verify your email address.{' '}
+            <Link
+              href="/verify-email"
+              className="font-bold text-brand underline underline-offset-4"
+            >
+              Enter your code
+            </Link>
+          </p>
+        )}
         <div className="min-w-0 flex-1">{children}</div>
       </div>
     </div>

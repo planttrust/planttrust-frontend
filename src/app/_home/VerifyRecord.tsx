@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { verifyHash } from '@/modules/m5-audit/api';
+import { TransactionLink } from '@/modules/m5-audit/components/TransactionLink';
 import type { AuditVerification } from '@/modules/m5-audit/types';
 import { ApiError } from '@/shared/api/client';
 import { Button } from '@/shared/ui/Button';
@@ -39,6 +40,10 @@ export function VerifyRecord() {
       else setResult({ kind: 'error' });
     }
   }
+
+  const anchoredRecord =
+    result.kind === 'found' && result.record.status === 'anchored' ? result.record : null;
+  const transactionHash = anchoredRecord?.txHash;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -102,16 +107,24 @@ export function VerifyRecord() {
                   : 'Recorded, waiting to be anchored on the blockchain'}
               </dd>
             </div>
-            {result.record.anchoredAt && (
+            {anchoredRecord?.anchoredAt && (
               <div className="flex gap-2">
                 <dt className="text-muted">Anchored:</dt>
-                <dd>{date.format(new Date(result.record.anchoredAt))}</dd>
+                <dd>{date.format(new Date(anchoredRecord.anchoredAt))}</dd>
               </div>
             )}
-            {result.record.txHash && (
+            {anchoredRecord?.ledgerIndex && (
+              <div className="flex gap-2">
+                <dt className="text-muted">Ledger:</dt>
+                <dd>{anchoredRecord.ledgerIndex}</dd>
+              </div>
+            )}
+            {transactionHash && (
               <div className="flex gap-2">
                 <dt className="text-muted">Transaction:</dt>
-                <dd className="font-mono break-all">{result.record.txHash}</dd>
+                <dd className="min-w-0">
+                  <TransactionLink hash={transactionHash} />
+                </dd>
               </div>
             )}
           </dl>
