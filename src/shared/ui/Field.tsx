@@ -1,6 +1,6 @@
 import { useId, type InputHTMLAttributes } from 'react';
 
-/** Figma component: Plantrust/Field, with a visible label and an optional hint or error. */
+/** Figma component: PlantTrust/Field, with a visible label and an optional hint or error. */
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string;

@@ -1,6 +1,5 @@
-import { apiRequest, withMockFallback } from '@/shared/api/client';
-import { mockChatReply } from './mocks';
-import type { ChatReply, ModuleHealth } from './types';
+import { apiRequest } from '@/shared/api/client';
+import type { ChatInput, ChatReply, ModuleHealth } from './types';
 
 const BASE = '/api/mcp-ai';
 
@@ -8,9 +7,10 @@ export function getHealth() {
   return apiRequest<ModuleHealth>(`${BASE}/health`);
 }
 
-export function sendChatMessage(text: string) {
-  return withMockFallback(
-    () => apiRequest<ChatReply>(`${BASE}/chat`, { method: 'POST', body: { text } }),
-    mockChatReply,
-  );
+/**
+ * Sends a chat message (needs a login). Leave out conversationId to start a new conversation;
+ * send back the conversationId from the reply to continue it.
+ */
+export function sendChatMessage(input: ChatInput) {
+  return apiRequest<ChatReply>(`${BASE}/chat`, { method: 'POST', body: input });
 }

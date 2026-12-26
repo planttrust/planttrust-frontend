@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 
-/** Figma components: Plantrust/Primary, Plantrust/Secondary, Plantrust/Navigation. */
+/** Figma components: PlantTrust/Primary, PlantTrust/Secondary, PlantTrust/Navigation. */
 type Variant = 'primary' | 'secondary' | 'navigation';
 
 const baseClasses =
