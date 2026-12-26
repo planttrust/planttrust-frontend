@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { workspaceFor } from '@/modules/m1-users/workspaces';
 import { useAuth } from '@/shared/auth/AuthProvider';
 
@@ -26,6 +26,7 @@ export function HomeHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   // Shadow under the bar once the page has scrolled.
   useEffect(() => {
@@ -57,7 +58,11 @@ export function HomeHeader() {
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        // Keyboard users carry on from the button that opened the menu.
+        menuButton.current?.focus();
+      }
     };
     const wide = window.matchMedia('(min-width: 1024px)');
     const onWide = () => {
@@ -81,16 +86,20 @@ export function HomeHeader() {
     >
       <div>
         <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-3 px-5 md:px-12">
-          <Link href="/" aria-label="PlantTrust home" className="shrink-0">
-            <Image
-              src="/brand/planttrust-wordmark-ink.svg"
-              alt="PlantTrust"
-              width={220}
-              height={48}
-              className="h-auto w-[130px]"
-              priority
-            />
-          </Link>
+          {/* The logo side and the button side take equal shares of the spare width, so the wide
+              nav stays centred and doesn't move when the sign-in buttons appear after loading. */}
+          <div className="flex flex-1 basis-0">
+            <Link href="/" aria-label="PlantTrust home" className="shrink-0">
+              <Image
+                src="/brand/planttrust-wordmark-ink.svg"
+                alt="PlantTrust"
+                width={220}
+                height={48}
+                className="h-auto w-[130px]"
+                priority
+              />
+            </Link>
+          </div>
 
           <nav aria-label="Main" className="mx-auto hidden gap-1 lg:flex">
             {LINKS.map(({ id, label }) => (
@@ -105,7 +114,7 @@ export function HomeHeader() {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+          <div className="flex flex-1 basis-0 items-center justify-end gap-1">
             {signedIn ? (
               <Link
                 href={workspaceFor(user.role).home}
@@ -126,6 +135,7 @@ export function HomeHeader() {
               )
             )}
             <button
+              ref={menuButton}
               type="button"
               aria-expanded={menuOpen}
               aria-controls="home-menu"
@@ -159,6 +169,7 @@ export function HomeHeader() {
                 <a
                   key={id}
                   href={`#${id}`}
+                  aria-current={active === id ? 'location' : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={`flex ${navPill} rounded-[14px]`}
                 >
