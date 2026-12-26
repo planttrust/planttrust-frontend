@@ -49,7 +49,8 @@ function Icon({ path, className = 'size-5' }: { path: string; className?: string
 /** First questions (both use the list_open_projects tool). */
 const SUGGESTIONS = [
   { text: 'Which projects are open?', icon: ICONS.grid },
-  { text: 'What can I invest in?', icon: ICONS.wallet },
+  // Investors and companies both use the assistant, so no investor-only wording.
+  { text: 'Which projects are available?', icon: ICONS.wallet },
 ];
 
 /** How each tool is named under an answer ("Answered with: …"). */
@@ -93,7 +94,9 @@ function projectTitles(data: unknown): string[] {
 function followUps(last: Message | undefined): string[] {
   if (last?.role === 'assistant') {
     if (last.toolUsed === 'list_open_projects') {
-      const titles = projectTitles(last.data).slice(0, MAX_PROJECT_BUTTONS);
+      // Two projects can share a title: one button for it (a repeated button would also repeat
+      // the React key).
+      const titles = [...new Set(projectTitles(last.data))].slice(0, MAX_PROJECT_BUTTONS);
       if (titles.length > 0) return titles.map((title) => `Tell me about ${title}`);
     }
     // A project answer that found nothing has data like { project: null }: no follow-ups about it.
@@ -185,7 +188,7 @@ function PageHeading() {
     <div className="flex flex-col gap-1">
       <p className="flex items-center gap-2 text-caption font-bold tracking-[1px] text-brand uppercase">
         <span aria-hidden="true" className="size-1.5 bg-brand" />
-        Investor assistant
+        PlantTrust assistant
       </p>
       <h1 className="text-title">A clearer view of your projects</h1>
       <p className="text-muted">
