@@ -15,10 +15,20 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly details?: unknown,
+    /** Seconds to wait before trying again, from the Retry-After header (429 responses). */
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/** Retry-After is either a number of seconds or a date. */
+export function parseRetryAfter(value: string | null): number | undefined {
+  if (!value) return undefined;
+  if (/^\d+$/.test(value.trim())) return Number(value);
+  const at = Date.parse(value);
+  return Number.isNaN(at) ? undefined : Math.max(0, Math.ceil((at - Date.now()) / 1000));
 }
 
 interface RequestOptions {
@@ -49,31 +59,50 @@ export async function apiRequest<T>(
   }
 
   const data: unknown = res.status === 204 ? null : await res.json().catch(() => null);
-  if (!res.ok) {
-    const e = (data as ApiErrorBody | null)?.error;
-    throw new ApiError(
-      res.status,
-      e?.code ?? 'HTTP_ERROR',
-      e?.message ?? `Request failed (${res.status})`,
-      e?.details,
-    );
-  }
+  if (!res.ok) throw errorFrom(res.status, data, res.headers.get('Retry-After'));
   return data as T;
 }
 
+/** An ApiError from a failed response's status, JSON body and Retry-After header. */
+function errorFrom(status: number, data: unknown, retryAfter: string | null): ApiError {
+  const e = (data as ApiErrorBody | null)?.error;
+  return new ApiError(
+    status,
+    e?.code ?? 'HTTP_ERROR',
+    e?.message ?? `Request failed (${status})`,
+    e?.details,
+    parseRetryAfter(retryAfter),
+  );
+}
+
 /**
- * Uses mock data while a backend route doesn't exist yet (404), or everywhere when
- * NEXT_PUBLIC_USE_MOCKS=true. Real errors (401, 500, server down) are never hidden.
+ * POSTs a form with a file and reports how much has been sent (0 to 1). fetch can't report upload
+ * progress, so this uses XMLHttpRequest. Errors are the same ApiError as apiRequest's.
  */
-export async function withMockFallback<T>(call: () => Promise<T>, mock: T): Promise<T> {
-  if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return mock;
-  try {
-    return await call();
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      console.warn('Using mock data: backend route not found yet.');
-      return mock;
-    }
-    throw err;
-  }
+export function apiUpload<T>(
+  path: string,
+  form: FormData,
+  onProgress?: (fraction: number) => void,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', path); // same address as the page, so the browser sends the login cookie
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      let data: unknown = null;
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        // not JSON: treated like an empty body
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);
+      else reject(errorFrom(xhr.status, data, xhr.getResponseHeader('Retry-After')));
+    };
+    xhr.onerror = () => {
+      reject(new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the server. Is the backend running?'));
+    };
+    xhr.send(form);
+  });
 }
